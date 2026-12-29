@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Header from '@/components/layout/Header'
+import TemplateHeader from '@/components/templates/TemplateHeader'
 import Footer from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartSync } from '@/components/cart/CartSync'
@@ -63,10 +63,16 @@ export default async function StorefrontLayout({
       }
       className="flex flex-col min-h-screen store-themed"
     >
-      <Header
+      <TemplateHeader
+        layoutId={theme.layoutId}
         storeName={store.name}
         logoUrl={store.logo_url}
         primaryColor={theme.primaryColor || store.primary_color || '#E85D75'}
+        accentColor={theme.accentColor}
+        backgroundColor={theme.backgroundColor}
+        surfaceColor={theme.surfaceColor}
+        textColor={theme.textColor}
+        darkBgColor={theme.darkBgColor}
         categories={navCategories}
         basePath={basePath}
       />

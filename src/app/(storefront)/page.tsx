@@ -16,15 +16,18 @@ export default async function HomePage() {
     return <ObeyStoreLanding />
   }
 
-  const { getHeroSettings } = await import('@/lib/site-settings')
+  const { getHeroSettings, getThemeSettings } = await import('@/lib/site-settings')
   const { getCategories } = await import('@/lib/supabase/storefront')
-  const [sliderConfig, allSliders, allProducts, contact, heroSettings, storeCategories] = await Promise.all([
+  const { getCurrentStoreBasePath } = await import('@/lib/current-store')
+  const [sliderConfig, allSliders, allProducts, contact, heroSettings, storeCategories, theme, basePath] = await Promise.all([
     getSliderConfig('/'),
     getAllSlidersConfig(),
     getProducts(),
     getSiteContactSettings(store.id),
     getHeroSettings(store.id),
     getCategories(),
+    getThemeSettings(store.id),
+    getCurrentStoreBasePath(),
   ])
   const whatsapp = store.whatsapp_number || contact.whatsappNumber
   const newArrivals = allProducts.slice(0, 4)
@@ -41,11 +44,86 @@ export default async function HomePage() {
     return { url: '', isVideo: false }
   }
 
+  const templateCategories = storeCategories.map((cat: any) => {
+    const media = getCatMedia(cat.slug)
+    return {
+      name: cat.name,
+      slug: cat.slug,
+      description: cat.description || `Explore ${cat.name}`,
+      mediaUrl: media.url,
+      isVideo: media.isVideo,
+    }
+  })
+
+  if (theme.layoutId === 'minimal') {
+    const MinimalHome = (await import('@/components/templates/MinimalHome')).default
+    return (
+      <MinimalHome
+        store={store}
+        theme={theme}
+        heroSettings={heroSettings}
+        sliderConfig={sliderConfig}
+        categories={templateCategories}
+        products={allProducts}
+        contact={contact}
+        basePath={basePath}
+      />
+    )
+  }
+
+  if (theme.layoutId === 'streetwear') {
+    const StreetwearHome = (await import('@/components/templates/StreetwearHome')).default
+    return (
+      <StreetwearHome
+        store={store}
+        theme={theme}
+        heroSettings={heroSettings}
+        sliderConfig={sliderConfig}
+        categories={templateCategories}
+        products={allProducts}
+        contact={contact}
+        basePath={basePath}
+      />
+    )
+  }
+
+  if (theme.layoutId === 'boutique') {
+    const BoutiqueHome = (await import('@/components/templates/BoutiqueHome')).default
+    return (
+      <BoutiqueHome
+        store={store}
+        theme={theme}
+        heroSettings={heroSettings}
+        sliderConfig={sliderConfig}
+        categories={templateCategories}
+        products={allProducts}
+        contact={contact}
+        basePath={basePath}
+      />
+    )
+  }
+
+  if (theme.layoutId === 'luxury-dark') {
+    const LuxuryDarkHome = (await import('@/components/templates/LuxuryDarkHome')).default
+    return (
+      <LuxuryDarkHome
+        store={store}
+        theme={theme}
+        heroSettings={heroSettings}
+        sliderConfig={sliderConfig}
+        categories={templateCategories}
+        products={allProducts}
+        contact={contact}
+        basePath={basePath}
+      />
+    )
+  }
+
   const categoryTiles = storeCategories.slice(0, 4).map((cat: any) => ({
     label: cat.name,
     slug: cat.slug,
     sub: cat.description || `Explore ${cat.name}`,
-    href: `/shop/category/${cat.slug}`,
+    href: `${basePath}/shop/category/${cat.slug}`,
     ...getCatMedia(cat.slug),
   }))
 
