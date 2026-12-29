@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Loader2, Check, Copy, ExternalLink } from 'lucide-react'
 import { saveStoreBranding, type StoreBrandingInput } from '@/app/admin/settings/actions'
+import { getStoreUrl } from '@/lib/store-url'
 
 interface Props {
   initialStore: StoreBrandingInput
@@ -25,7 +26,7 @@ export function StoreBrandingClient({ initialStore, rootDomain }: Props) {
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const liveUrl = `https://${form.slug || 'your-store'}.${rootDomain}`
+  const liveUrl = getStoreUrl(form.slug || 'your-store', rootDomain)
 
   const handleChange = (field: keyof StoreBrandingInput, value: string) => {
     setForm((prev) => ({

@@ -3,10 +3,9 @@ import Link from 'next/link'
 import { query } from '@/lib/db'
 import { formatPrice } from '@/lib/utils'
 import { getCurrentAdminStore } from '@/lib/current-store'
+import { getStoreUrl } from '@/lib/store-url'
 
 export const dynamic = 'force-dynamic'
-
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
 
 export default async function AdminOverviewPage() {
   const store = await getCurrentAdminStore()
@@ -44,7 +43,7 @@ export default async function AdminOverviewPage() {
     })
   }
 
-  const liveUrl = `https://${store.slug}.${ROOT_DOMAIN}`
+  const liveUrl = getStoreUrl(store.slug)
 
   return (
     <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto">

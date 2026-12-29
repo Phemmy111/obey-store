@@ -40,6 +40,21 @@ export default clerkMiddleware(async (auth, req) => {
     })
   }
 
+  // Path-based storefront request for Vercel domains (e.g. obey-store.vercel.app/store/bhetthy)
+  const storePathMatch = pathname.match(/^\/store\/([a-z0-9-]+)(\/.*)?$/i)
+  if (storePathMatch) {
+    const [, slug, rest = ''] = storePathMatch
+    const requestHeaders = new Headers(req.headers)
+    requestHeaders.set('x-store-slug', slug.toLowerCase())
+    const rewriteUrl = req.nextUrl.clone()
+    rewriteUrl.pathname = rest || '/'
+    return NextResponse.rewrite(rewriteUrl, {
+      request: {
+        headers: requestHeaders,
+      },
+    })
+  }
+
   // Platform root domain: protect owner dashboard and onboarding
   if (isProtectedRoute(req)) {
     const { userId } = await auth()

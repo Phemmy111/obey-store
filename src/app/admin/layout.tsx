@@ -3,9 +3,8 @@ import { auth, currentUser } from '@clerk/nextjs/server'
 import Link from 'next/link'
 import { getCurrentAdminStore } from '@/lib/current-store'
 
+import { getStoreUrl, getStoreDisplayHost } from '@/lib/store-url'
 import AdminMobileNav from '@/components/admin/AdminMobileNav'
-
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
 
 export default async function AdminLayout({
   children,
@@ -28,7 +27,8 @@ export default async function AdminLayout({
     redirect('/onboarding')
   }
 
-  const liveStoreUrl = `https://${store.slug}.${ROOT_DOMAIN}`
+  const liveStoreUrl = getStoreUrl(store.slug)
+  const storeDisplayHost = getStoreDisplayHost(store.slug)
 
   return (
     <div className="h-screen bg-[var(--color-background)] flex overflow-hidden">
@@ -73,7 +73,7 @@ export default async function AdminLayout({
             rel="noopener noreferrer"
             className="block text-xs text-[var(--color-gold)] hover:underline truncate"
           >
-            ↗ {store.slug}.{ROOT_DOMAIN}
+            ↗ {storeDisplayHost}
           </a>
           <Link
             href="/"
@@ -92,7 +92,7 @@ export default async function AdminLayout({
               email={email}
               storeName={store.name}
               liveStoreUrl={liveStoreUrl}
-              storeDomain={`${store.slug}.${ROOT_DOMAIN}`}
+              storeDomain={storeDisplayHost}
             />
             <span className="text-sm text-[var(--color-muted)] font-medium">Admin Dashboard</span>
           </div>
