@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Loader2, Check, Copy, ExternalLink } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Loader2, Check, Copy, ExternalLink, Upload, Trash2 } from 'lucide-react'
 import { saveStoreBranding, type StoreBrandingInput } from '@/app/admin/settings/actions'
 import { getStoreUrl } from '@/lib/store-url'
 
@@ -22,11 +22,47 @@ function toSlug(value: string) {
 export function StoreBrandingClient({ initialStore, rootDomain }: Props) {
   const [form, setForm] = useState<StoreBrandingInput>(initialStore)
   const [isSaving, setIsSaving] = useState(false)
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false)
   const [saved, setSaved] = useState(false)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const liveUrl = getStoreUrl(form.slug || 'your-store', rootDomain)
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setError(null)
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file (PNG, JPG, WebP, or GIF).')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Logo image must be under 5MB.')
+      return
+    }
+
+    setIsUploadingLogo(true)
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('folder', `obey-store/${form.slug || 'logos'}`)
+      const res = await fetch('/api/upload', { method: 'POST', body: formData })
+      const data = await res.json()
+      if (!res.ok || !data?.url) {
+        throw new Error(data?.error || 'Logo upload failed.')
+      }
+      setForm((prev) => ({ ...prev, logoUrl: data.url }))
+      setSaved(false)
+    } catch (err: any) {
+      setError(err?.message || 'Failed to upload logo.')
+    } finally {
+      setIsUploadingLogo(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
 
   const handleChange = (field: keyof StoreBrandingInput, value: string) => {
     setForm((prev) => ({
@@ -155,28 +191,59 @@ export function StoreBrandingClient({ initialStore, rootDomain }: Props) {
 
           <div>
             <label className="block text-sm font-bold text-[#0D0D0D] mb-1.5">
-              Logo URL
+              Store Logo
             </label>
             <div className="flex items-center gap-3">
               {form.logoUrl ? (
                 <img
                   src={form.logoUrl}
                   alt={form.name || 'Store logo'}
-                  className="h-10 w-10 rounded-full object-cover border border-[#E8E5DF] shrink-0"
+                  className="h-12 w-12 rounded-full object-cover border border-[#E8E5DF] shrink-0"
                 />
               ) : (
-                <div className="h-10 w-10 rounded-full bg-neutral-100 border border-[#E8E5DF] flex items-center justify-center text-xs font-bold text-neutral-500 shrink-0">
+                <div className="h-12 w-12 rounded-full bg-neutral-100 border border-[#E8E5DF] flex items-center justify-center text-sm font-bold text-neutral-500 shrink-0">
                   {(form.name || 'S').charAt(0).toUpperCase()}
                 </div>
               )}
-              <input
-                type="url"
-                value={form.logoUrl}
-                onChange={(e) => handleChange('logoUrl', e.target.value)}
-                placeholder="https://.../logo.png"
-                className="flex-1 min-w-0 border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
-              />
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploadingLogo}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E8E5DF] bg-white hover:bg-neutral-50 px-3.5 py-2 text-xs font-semibold text-[#0D0D0D] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {isUploadingLogo ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Upload size={14} />
+                  )}
+                  {isUploadingLogo ? 'Uploading...' : form.logoUrl ? 'Change Logo' : 'Upload Logo'}
+                </button>
+                {form.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm((prev) => ({ ...prev, logoUrl: '' }))
+                      setSaved(false)
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 hover:bg-red-100 px-2.5 py-2 text-xs font-semibold text-red-600 transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={13} />
+                    Remove
+                  </button>
+                )}
+              </div>
             </div>
+            <p className="text-[11px] text-[#7A7069] mt-1.5">
+              PNG, JPG, WebP, or GIF (max 5MB). Remember to click Save Brand Settings after uploading.
+            </p>
           </div>
 
           <div>
