@@ -95,7 +95,7 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
         </button>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden border border-gray-100">
+      <div className="bg-white rounded-lg shadow overflow-x-auto border border-gray-100">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
@@ -108,9 +108,9 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
           <tbody className="bg-white divide-y divide-gray-200">
             {categories.map((cat) => (
               <tr key={cat.id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-6 py-4 max-w-xs">
                   <div className="text-sm font-medium text-gray-900">{cat.name}</div>
-                  {cat.description && <div className="text-xs text-gray-500 mt-1">{cat.description}</div>}
+                  {cat.description && <div className="text-xs text-gray-500 mt-1 break-words">{cat.description}</div>}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{cat.slug}</td>
                 <td className="px-6 py-4 whitespace-nowrap">
@@ -119,12 +119,26 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button onClick={() => handleOpenModal(cat)} className="text-indigo-600 hover:text-indigo-900 mr-4 transition-colors">
-                    <Edit2 size={16} />
-                  </button>
-                  <button onClick={() => handleDelete(cat.id)} className="text-red-600 hover:text-red-900 transition-colors">
-                    <Trash2 size={16} />
-                  </button>
+                  <div className="inline-flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenModal(cat)}
+                      title="Edit category"
+                      aria-label={`Edit ${cat.name}`}
+                      className="p-1.5 rounded text-indigo-600 hover:bg-indigo-50 hover:text-indigo-900 transition-colors"
+                    >
+                      <Edit2 size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(cat.id)}
+                      title="Delete category"
+                      aria-label={`Delete ${cat.name}`}
+                      className="p-1.5 rounded text-red-600 hover:bg-red-50 hover:text-red-900 transition-colors"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
