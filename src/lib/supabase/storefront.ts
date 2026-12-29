@@ -1,9 +1,16 @@
 import { query, queryOne } from '@/lib/db'
 import { DEFAULT_CATEGORIES, mergeWithDefaultCategories } from '@/lib/categories'
+import { getCurrentStorefront } from '@/lib/current-store'
 
 export async function getCategories() {
   try {
-    const rows = await query<any>('SELECT * FROM categories WHERE active = true ORDER BY name ASC')
+    const store = await getCurrentStorefront()
+    const rows = store
+      ? await query<any>(
+          'SELECT * FROM categories WHERE active = true AND store_id = $1 ORDER BY name ASC',
+          [store.id]
+        )
+      : await query<any>('SELECT * FROM categories WHERE active = true ORDER BY name ASC')
     return mergeWithDefaultCategories(rows)
   } catch (error) {
     console.error('Error fetching categories:', error)
@@ -13,9 +20,14 @@ export async function getCategories() {
 
 export async function getProducts(categorySlug?: string, searchTerm?: string) {
   try {
+    const store = await getCurrentStorefront()
     const params: unknown[] = []
     let where = 'WHERE p.is_active = true'
 
+    if (store) {
+      params.push(store.id)
+      where += ` AND p.store_id = $${params.length}`
+    }
     if (searchTerm) {
       params.push(`%${searchTerm}%`)
       where += ` AND p.name ILIKE $${params.length}`
@@ -48,6 +60,13 @@ export async function getProducts(categorySlug?: string, searchTerm?: string) {
 
 export async function getProductBySlug(slug: string) {
   try {
+    const store = await getCurrentStorefront()
+    const params: unknown[] = [slug]
+    let storeClause = ''
+    if (store) {
+      params.push(store.id)
+      storeClause = ` AND p.store_id = $${params.length}`
+    }
     return await queryOne<any>(
       `SELECT p.*,
         json_build_object('id', c.id, 'name', c.name, 'slug', c.slug) AS categories,
@@ -58,9 +77,9 @@ export async function getProductBySlug(slug: string) {
         ) AS product_images
       FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
-      WHERE p.slug = $1 AND p.is_active = true
+      WHERE p.slug = $1 AND p.is_active = true${storeClause}
       LIMIT 1`,
-      [slug]
+      params
     )
   } catch (error) {
     console.error('Error fetching product:', error)
@@ -70,6 +89,13 @@ export async function getProductBySlug(slug: string) {
 
 export async function getRelatedProducts(categorySlug: string, excludeSlug: string) {
   try {
+    const store = await getCurrentStorefront()
+    const params: unknown[] = [categorySlug, excludeSlug]
+    let storeClause = ''
+    if (store) {
+      params.push(store.id)
+      storeClause = ` AND p.store_id = $${params.length}`
+    }
     return await query<any>(
       `SELECT p.*,
         json_build_object('id', c.id, 'name', c.name, 'slug', c.slug) AS categories,
@@ -80,9 +106,9 @@ export async function getRelatedProducts(categorySlug: string, excludeSlug: stri
         ) AS product_images
       FROM products p
       INNER JOIN categories c ON c.id = p.category_id
-      WHERE p.is_active = true AND c.slug = $1 AND p.slug <> $2
+      WHERE p.is_active = true AND c.slug = $1 AND p.slug <> $2${storeClause}
       LIMIT 4`,
-      [categorySlug, excludeSlug]
+      params
     )
   } catch (error) {
     console.error('Error fetching related products:', error)
@@ -92,9 +118,15 @@ export async function getRelatedProducts(categorySlug: string, excludeSlug: stri
 
 export async function getSliderConfig(targetPage: string) {
   try {
-    const row = await queryOne<{ value: unknown }>(
-      `SELECT value FROM settings WHERE key = 'media_sliders' LIMIT 1`
-    )
+    const store = await getCurrentStorefront()
+    const row = store
+      ? await queryOne<{ value: unknown }>(
+          `SELECT value FROM settings WHERE key = 'media_sliders' AND store_id = $1 LIMIT 1`,
+          [store.id]
+        )
+      : await queryOne<{ value: unknown }>(
+          `SELECT value FROM settings WHERE key = 'media_sliders' LIMIT 1`
+        )
     if (row && Array.isArray(row.value)) {
       return row.value.find((s: { targetPage?: string }) => s.targetPage === targetPage) || null
     }
@@ -107,9 +139,15 @@ export async function getSliderConfig(targetPage: string) {
 
 export async function getAllSlidersConfig() {
   try {
-    const row = await queryOne<{ value: unknown }>(
-      `SELECT value FROM settings WHERE key = 'media_sliders' LIMIT 1`
-    )
+    const store = await getCurrentStorefront()
+    const row = store
+      ? await queryOne<{ value: unknown }>(
+          `SELECT value FROM settings WHERE key = 'media_sliders' AND store_id = $1 LIMIT 1`,
+          [store.id]
+        )
+      : await queryOne<{ value: unknown }>(
+          `SELECT value FROM settings WHERE key = 'media_sliders' LIMIT 1`
+        )
     if (row && Array.isArray(row.value)) {
       return row.value
     }

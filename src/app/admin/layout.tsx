@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import Link from 'next/link'
-import { queryOne } from '@/lib/db'
+import { getCurrentAdminStore } from '@/lib/current-store'
 
 import AdminMobileNav from '@/components/admin/AdminMobileNav'
 
-const SUPER_ADMINS = ['femiadeleke2020@gmail.com']
+const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
 
 export default async function AdminLayout({
   children,
@@ -23,16 +23,12 @@ export default async function AdminLayout({
 
   if (!email) redirect('/')
 
-  let isAuthorized = SUPER_ADMINS.includes(email)
-
-  if (!isAuthorized) {
-    const data = await queryOne('SELECT email FROM admins WHERE email = $1 LIMIT 1', [email])
-    if (data) isAuthorized = true
+  const store = await getCurrentAdminStore()
+  if (!store) {
+    redirect('/onboarding')
   }
 
-  if (!isAuthorized) {
-    redirect('/') // Kick customers out to the homepage
-  }
+  const liveStoreUrl = `https://${store.slug}.${ROOT_DOMAIN}`
 
   return (
     <div className="h-screen bg-[var(--color-background)] flex overflow-hidden">
@@ -41,7 +37,7 @@ export default async function AdminLayout({
         <div className="px-6 py-5 border-b border-white/10 shrink-0">
           <Link href="/admin">
             <span className="font-display text-lg font-bold text-[var(--color-gold)]">
-              Bhetty Admin
+              {store.name}
             </span>
           </Link>
           <p className="text-xs text-white/40 mt-0.5 truncate">{email}</p>
@@ -70,12 +66,20 @@ export default async function AdminLayout({
             </Link>
           ))}
         </nav>
-        <div className="px-6 py-4 border-t border-white/10 shrink-0">
+        <div className="px-6 py-4 border-t border-white/10 shrink-0 space-y-2">
+          <a
+            href={liveStoreUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-xs text-[var(--color-gold)] hover:underline truncate"
+          >
+            ↗ {store.slug}.{ROOT_DOMAIN}
+          </a>
           <Link
             href="/"
-            className="text-xs text-white/40 hover:text-white/70 transition-colors"
+            className="block text-xs text-white/40 hover:text-white/70 transition-colors"
           >
-            ← Back to Store
+            ← Obey Store Home
           </Link>
         </div>
       </aside>

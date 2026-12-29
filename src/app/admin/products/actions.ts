@@ -3,9 +3,12 @@
 import { query, queryOne } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { DEFAULT_CATEGORIES } from '@/lib/categories'
+import { getCurrentAdminStore } from '@/lib/current-store'
 
 export async function getAdminProducts() {
   try {
+    const store = await getCurrentAdminStore()
+    if (!store) return []
     return await query(
       `SELECT p.*,
         json_build_object('id', c.id, 'name', c.name) AS categories,
@@ -16,7 +19,9 @@ export async function getAdminProducts() {
         ) AS product_images
       FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
-      ORDER BY p.created_at DESC`
+      WHERE p.store_id = $1
+      ORDER BY p.created_at DESC`,
+      [store.id]
     )
   } catch (error) {
     console.error('Error fetching products:', error)
@@ -26,20 +31,28 @@ export async function getAdminProducts() {
 
 export async function getAdminCategories() {
   try {
-    const rows = await query<{ id: string; slug: string; name: string }>('SELECT * FROM categories ORDER BY name ASC')
+    const store = await getCurrentAdminStore()
+    if (!store) return []
+    const rows = await query<{ id: string; slug: string; name: string }>(
+      'SELECT * FROM categories WHERE store_id = $1 ORDER BY name ASC',
+      [store.id]
+    )
     const existingSlugs = new Set(rows.map((r) => r.slug))
     const missing = DEFAULT_CATEGORIES.filter((c) => !existingSlugs.has(c.slug))
 
     if (missing.length > 0) {
       for (const cat of missing) {
         await query(
-          `INSERT INTO categories (name, slug, description, active)
-           VALUES ($1, $2, $3, true)
-           ON CONFLICT (slug) DO NOTHING`,
-          [cat.name, cat.slug, cat.description]
+          `INSERT INTO categories (store_id, name, slug, description, active)
+           VALUES ($1, $2, $3, $4, true)
+           ON CONFLICT (store_id, slug) DO NOTHING`,
+          [store.id, cat.name, cat.slug, cat.description]
         )
       }
-      return await query('SELECT * FROM categories ORDER BY name ASC')
+      return await query(
+        'SELECT * FROM categories WHERE store_id = $1 ORDER BY name ASC',
+        [store.id]
+      )
     }
 
     return rows
@@ -50,6 +63,9 @@ export async function getAdminCategories() {
 
 export async function saveProduct(productData: any, imageUrls: ({ url: string; is_primary?: boolean } | string)[]) {
   try {
+    const store = await getCurrentAdminStore()
+    if (!store) throw new Error('Unauthorized: no store found for user')
+
     const baseSlug = String(productData.slug || productData.name || 'product')
       .toLowerCase()
       .trim()
@@ -60,8 +76,14 @@ export async function saveProduct(productData: any, imageUrls: ({ url: string; i
     let suffix = 2
     while (true) {
       const existing = productData.id
-        ? await queryOne<{ id: string }>('SELECT id FROM products WHERE slug = $1 AND id <> $2 LIMIT 1', [uniqueSlug, productData.id])
-        : await queryOne<{ id: string }>('SELECT id FROM products WHERE slug = $1 LIMIT 1', [uniqueSlug])
+        ? await queryOne<{ id: string }>(
+            'SELECT id FROM products WHERE store_id = $1 AND slug = $2 AND id <> $3 LIMIT 1',
+            [store.id, uniqueSlug, productData.id]
+          )
+        : await queryOne<{ id: string }>(
+            'SELECT id FROM products WHERE store_id = $1 AND slug = $2 LIMIT 1',
+            [store.id, uniqueSlug]
+          )
       if (!existing) break
       uniqueSlug = `${baseSlug}-${suffix++}`
     }
@@ -89,24 +111,24 @@ export async function saveProduct(productData: any, imageUrls: ({ url: string; i
           category_id = $6, stock_quantity = $7, is_active = $8, is_featured = $9,
           sizes = $10::jsonb, colors = $11::jsonb, reference_media = $12::jsonb,
           updated_at = NOW()
-         WHERE id = $13 RETURNING *`,
+         WHERE id = $13 AND store_id = $14 RETURNING *`,
         [
           productFields.name, productFields.slug, productFields.description, productFields.price_kobo,
           productFields.compare_at_price_kobo, productFields.category_id, productFields.stock_quantity,
           productFields.is_active, productFields.is_featured,
           productFields.sizes, productFields.colors, productFields.reference_media,
-          productData.id,
+          productData.id, store.id,
         ]
       )
     } else {
       product = await queryOne<any>(
         `INSERT INTO products (
-          name, slug, description, price_kobo, compare_at_price_kobo,
+          store_id, name, slug, description, price_kobo, compare_at_price_kobo,
           category_id, stock_quantity, is_active, is_featured,
           sizes, colors, reference_media
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11::jsonb,$12::jsonb) RETURNING *`,
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13::jsonb) RETURNING *`,
         [
-          productFields.name, productFields.slug, productFields.description, productFields.price_kobo,
+          store.id, productFields.name, productFields.slug, productFields.description, productFields.price_kobo,
           productFields.compare_at_price_kobo, productFields.category_id, productFields.stock_quantity,
           productFields.is_active, productFields.is_featured,
           productFields.sizes, productFields.colors, productFields.reference_media,
