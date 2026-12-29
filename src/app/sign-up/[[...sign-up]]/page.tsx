@@ -6,10 +6,10 @@ export default function SignUpPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <span className="font-display text-3xl font-bold text-black">
-            Bhetty Collection
+            Obey <span className="text-[#C89B3C]">Store</span>
           </span>
           <p className="mt-2 text-[var(--color-muted)] text-sm">
-            Create your account to start shopping
+            Create your account to launch your store
           </p>
         </div>
         <SignUp />
