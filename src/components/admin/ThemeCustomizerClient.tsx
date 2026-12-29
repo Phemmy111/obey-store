@@ -3,15 +3,20 @@
 import { useState, useTransition } from 'react'
 import {
   Check,
+  Eye,
   Heart,
   Home,
   LayoutTemplate,
   Monitor,
   Palette,
   RotateCcw,
+  Search,
+  ShieldCheck,
   ShoppingBag,
   Smartphone,
   Store,
+  Truck,
+  X,
 } from 'lucide-react'
 import { saveThemeSettings } from '@/app/admin/theme/actions'
 import {
@@ -58,14 +63,35 @@ function DetailedPreview({
     { name: 'Studio Pick', price: '₦32,000' },
   ]
   const visibleProducts = isMobile ? sampleProducts.slice(0, 2) : sampleProducts
+  const fakeDomain = `${storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'my-store'}.obeystore.com`
 
   return (
     <div
-      className={`mx-auto overflow-hidden border border-black/15 shadow-md transition-all duration-300 ${
-        isMobile ? 'max-w-[320px] rounded-[24px] border-4 border-neutral-800' : 'w-full rounded-xl'
+      className={`mx-auto overflow-hidden border border-black/15 shadow-lg transition-all duration-300 ${
+        isMobile ? 'max-w-[330px] rounded-[28px] border-[6px] border-neutral-900' : 'w-full rounded-xl'
       }`}
       style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}
     >
+      {/* ── CHROME BAR ── */}
+      {isMobile ? (
+        <div className="bg-neutral-900 text-white/80 px-4 py-1 flex items-center justify-between text-[9px] font-medium">
+          <span>9:41</span>
+          <span className="w-12 h-2.5 rounded-full bg-neutral-800" />
+          <span>5G 100%</span>
+        </div>
+      ) : (
+        <div className="bg-neutral-100 border-b border-black/10 px-3 py-1.5 flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-red-400" />
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          </div>
+          <div className="flex-1 bg-white border border-black/10 rounded-md px-2.5 py-0.5 text-[9px] text-neutral-500 truncate text-center">
+            {fakeDomain}
+          </div>
+          <Search size={10} className="text-neutral-400" />
+        </div>
+      )}
       {/* ── HEADER PREVIEW ── */}
       {theme.layoutId === 'streetwear' && (
         <div>
@@ -325,12 +351,16 @@ function DetailedPreview({
       </div>
 
       {/* ── PRODUCT CARDS PREVIEW ── */}
-      <div className="p-3.5">
+      <div className="px-3.5 pt-2 pb-3.5">
+        <div className="flex items-center justify-between mb-2">
+          <span className={`${headingClass} text-[10px] tracking-wide`}>Featured Products</span>
+          <span className="text-[8px] font-medium opacity-60 underline">View All</span>
+        </div>
         <div className={`grid gap-2.5 ${isMobile ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {visibleProducts.map((p, i) => (
             <div
               key={p.name}
-              className={`overflow-hidden flex flex-col ${
+              className={`overflow-hidden flex flex-col relative ${
                 theme.layoutId === 'streetwear'
                   ? 'border-2 border-black'
                   : theme.layoutId === 'boutique'
@@ -345,9 +375,9 @@ function DetailedPreview({
               }}
             >
               <div
-                className="h-14 flex items-center justify-center text-[8px] text-white/70 font-medium"
+                className="h-16 flex items-center justify-center text-[8px] text-white/75 font-medium relative"
                 style={{
-                  backgroundColor: i % 2 === 0 ? theme.darkBgColor : theme.primaryColor,
+                  background: `linear-gradient(135deg, ${i % 2 === 0 ? theme.darkBgColor : theme.primaryColor} 0%, ${theme.accentColor}99 100%)`,
                   borderRadius:
                     theme.layoutId === 'streetwear'
                       ? '0px'
@@ -356,7 +386,18 @@ function DetailedPreview({
                       : radiusPx,
                 }}
               >
-                Photo
+                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-white/85 text-black flex items-center justify-center">
+                  <Heart size={8} />
+                </span>
+                {i === 0 && (
+                  <span
+                    className="absolute top-1 left-1 px-1.5 py-0.5 text-[7px] font-bold uppercase text-white rounded"
+                    style={{ backgroundColor: theme.primaryColor }}
+                  >
+                    New
+                  </span>
+                )}
+                Product
               </div>
 
               {theme.layoutId === 'streetwear' && (
@@ -369,6 +410,7 @@ function DetailedPreview({
               )}
 
               <div className={theme.layoutId === 'streetwear' || theme.layoutId === 'luxury-dark' ? 'p-2' : 'pt-2'}>
+                <div className="text-[7px] uppercase tracking-wider opacity-50">{sampleCats[i % sampleCats.length]}</div>
                 <div className="text-[10px] font-semibold truncate">{p.name}</div>
                 <div className="text-[9px] font-bold" style={{ color: theme.accentColor }}>
                   {p.price}
@@ -398,13 +440,52 @@ function DetailedPreview({
         </div>
       </div>
 
+      {/* ── TRUST STRIP ── */}
+      <div
+        className="px-3.5 py-2 border-y border-black/10 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[8px]"
+        style={{ backgroundColor: theme.surfaceColor }}
+      >
+        <div className="flex items-center gap-1.5">
+          <Truck size={11} style={{ color: theme.primaryColor }} />
+          <span className="font-medium opacity-80">Fast Delivery</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <ShieldCheck size={11} style={{ color: theme.primaryColor }} />
+          <span className="font-medium opacity-80">Secure Pay</span>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5">
+          <Heart size={11} style={{ color: theme.primaryColor }} />
+          <span className="font-medium opacity-80">Quality Assured</span>
+        </div>
+      </div>
+
       {/* ── FOOTER PREVIEW ── */}
       <div
-        className="px-3.5 py-2 flex items-center justify-between text-[8px] text-white/60"
+        className="px-3.5 py-3 text-[8px] text-white/70 space-y-2"
         style={{ backgroundColor: theme.darkBgColor }}
       >
-        <span>© {new Date().getFullYear()} {storeName}</span>
-        <span style={{ color: theme.accentColor }}>Obey Store</span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-0.5 max-w-[140px]">
+            <div className={`${headingClass} text-[10px] text-white`}>{storeName}</div>
+            <div className="text-[7px] text-white/50">Curated storefront powered by Obey Store.</div>
+          </div>
+          <div className="flex gap-4 text-[7px]">
+            <div className="space-y-0.5">
+              <div className="text-white/90 font-semibold">Shop</div>
+              <div>All Items</div>
+              <div>New In</div>
+            </div>
+            <div className="space-y-0.5">
+              <div className="text-white/90 font-semibold">Help</div>
+              <div>Contact</div>
+              <div>Delivery</div>
+            </div>
+          </div>
+        </div>
+        <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[7px] text-white/50">
+          <span>© {new Date().getFullYear()} {storeName}</span>
+          <span style={{ color: theme.accentColor }}>Obey Store</span>
+        </div>
       </div>
 
       {/* Streetwear mobile dock preview */}
@@ -434,6 +515,7 @@ export default function ThemeCustomizerClient({
 }) {
   const [theme, setTheme] = useState<ThemeSettings>(initialTheme)
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop')
+  const [showMobilePreview, setShowMobilePreview] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
@@ -548,7 +630,7 @@ export default function ThemeCustomizerClient({
           <h2 className="text-base sm:text-lg font-bold text-gray-900">1. Layout &amp; UX Template</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3">
           {LAYOUT_TEMPLATES.map((tpl) => {
             const active = theme.layoutId === tpl.id
             return (
@@ -556,7 +638,7 @@ export default function ThemeCustomizerClient({
                 key={tpl.id}
                 type="button"
                 onClick={() => applyLayout(tpl.id)}
-                className={`text-left p-4 rounded-xl border transition-all ${
+                className={`shrink-0 w-[82vw] max-w-[290px] sm:w-auto sm:max-w-none snap-start text-left p-4 rounded-xl border transition-all ${
                   active
                     ? 'border-black bg-black text-white shadow-sm'
                     : 'border-gray-200 hover:border-gray-400 bg-white text-gray-900'
@@ -633,7 +715,7 @@ export default function ThemeCustomizerClient({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3">
           {COLOR_PALETTE_PRESETS.map((p) => {
             const active = theme.paletteId === p.id
             return (
@@ -641,7 +723,7 @@ export default function ThemeCustomizerClient({
                 key={p.id}
                 type="button"
                 onClick={() => applyPalette(p.id)}
-                className={`text-left p-3 rounded-xl border transition-all ${
+                className={`shrink-0 w-[76vw] max-w-[260px] sm:w-auto sm:max-w-none snap-start text-left p-3 rounded-xl border transition-all ${
                   active ? 'border-black ring-2 ring-black/10' : 'border-gray-200 hover:border-gray-400'
                 }`}
               >
@@ -693,16 +775,45 @@ export default function ThemeCustomizerClient({
         </div>
       </section>
 
-      {/* Sticky mobile save bar / standard desktop button */}
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-gray-200 p-3 sm:static sm:bg-transparent sm:border-0 sm:p-0 sm:flex sm:justify-end">
+      {/* Sticky mobile save & preview bar / standard desktop button */}
+      <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-gray-200 p-3 flex items-center gap-2 sm:static sm:bg-transparent sm:border-0 sm:p-0 sm:justify-end">
+        <button
+          type="button"
+          onClick={() => setShowMobilePreview(true)}
+          className="sm:hidden inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-lg border border-gray-300 bg-white text-gray-900 text-sm font-semibold shrink-0"
+        >
+          <Eye size={16} /> Preview
+        </button>
         <button
           type="submit"
           disabled={isPending}
-          className="w-full sm:w-auto px-8 py-3 rounded-lg bg-black text-white text-sm font-semibold hover:bg-neutral-800 disabled:opacity-50 transition-colors"
+          className="flex-1 sm:flex-none sm:w-auto px-6 sm:px-8 py-3 rounded-lg bg-black text-white text-sm font-semibold hover:bg-neutral-800 disabled:opacity-50 transition-colors"
         >
-          {isPending ? 'Saving...' : 'Save Appearance & Theme'}
+          {isPending ? 'Saving...' : 'Save Theme'}
         </button>
       </div>
+
+      {/* Full-screen Mobile Preview Modal */}
+      {showMobilePreview && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:hidden">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-gray-100 rounded-2xl p-3 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                Live Preview
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowMobilePreview(false)}
+                className="p-1.5 rounded-full bg-white border border-gray-200 text-gray-700"
+                aria-label="Close preview"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <DetailedPreview theme={theme} storeName={storeName} mode="mobile" />
+          </div>
+        </div>
+      )}
     </form>
   )
 }
