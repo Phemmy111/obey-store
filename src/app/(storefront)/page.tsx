@@ -5,17 +5,24 @@ import { getSliderConfig, getAllSlidersConfig, getProducts } from '@/lib/supabas
 import { getSiteContactSettings } from '@/lib/site-settings'
 import { formatPrice } from '@/lib/utils'
 import { ProductCardActions } from '@/components/product/ProductCardActions'
+import { getCurrentStorefront } from '@/lib/current-store'
+import ObeyStoreLanding from '@/components/platform/ObeyStoreLanding'
 
-export const revalidate = 60 // Revalidate every minute so it updates periodically
+export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
+  const store = await getCurrentStorefront()
+  if (!store) {
+    return <ObeyStoreLanding />
+  }
+
   const [sliderConfig, allSliders, allProducts, contact] = await Promise.all([
     getSliderConfig('/'),
     getAllSlidersConfig(),
     getProducts(),
     getSiteContactSettings()
   ])
-  const whatsapp = contact.whatsappNumber
+  const whatsapp = store.whatsapp_number || contact.whatsappNumber
   const newArrivals = allProducts.slice(0, 4)
 
   // Helper to extract the first media from a specific slider config
