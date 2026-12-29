@@ -30,7 +30,7 @@ export default async function WishlistPage() {
             <Heart size={48} className="text-[#E8E5DF] mb-4" />
             <h2 className="text-2xl font-display font-bold text-[#0D0D0D] mb-3">No saved pieces yet</h2>
             <p className="text-[#7A7069] mb-8 max-w-md mx-auto">
-              Tap the heart icon on any product to save it here for later. Curate your dream Bhetty Collection wardrobe!
+              Tap the heart icon on any product to save it here for later. Curate your wishlist!
             </p>
             <Link
               href="/shop"

@@ -6,7 +6,7 @@ import { getDeliveryRates } from '@/lib/site-settings'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: "Checkout — Bhetty Collection",
+  title: "Checkout",
 }
 
 export default async function CheckoutPage() {

@@ -180,12 +180,19 @@ export async function createDirectTransferOrder(payload: Omit<CheckoutPayload, '
 // ─── Email sender ─────────────────────────────────────────────────────────────
 async function sendOrderEmails(payload: CheckoutPayload, orderId: string) {
   const nodemailer = await import('nodemailer')
-  const adminEmails = ['femiadeleke2020@gmail.com']
+  const { getCurrentStorefront } = await import('@/lib/current-store')
+  const store = await getCurrentStorefront()
+  const storeName = store?.name || 'Obey Store'
+  const gmailUser = process.env.GMAIL_USER || ''
+  const storeEmail = store?.email || gmailUser
+  const whatsapp = store?.whatsapp_number || ''
+
+  if (!gmailUser) return
 
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-      user: 'bhettycollection@gmail.com',
+      user: gmailUser,
       pass: process.env.GMAIL_APP_PASSWORD || ''
     }
   })
@@ -216,8 +223,8 @@ async function sendOrderEmails(payload: CheckoutPayload, orderId: string) {
     '</table>'
 
   const baseStyle = 'font-family:Georgia,serif;max-width:600px;margin:0 auto;background:#fff;color:#0D0D0D'
-  const headerHtml = '<div style="background:#0D0D0D;padding:32px 40px;text-align:center"><h1 style="font-family:Georgia,serif;color:#B8882C;font-size:22px;margin:0;letter-spacing:0.06em">The Jeweller\'s Hub</h1></div>'
-  const footerHtml = '<div style="background:#F5F4F0;padding:24px 40px;text-align:center;font-size:12px;color:#7A7069;margin-top:40px"><p style="margin:0">The Jeweller\'s Hub · Lagos, Nigeria</p><p style="margin:6px 0 0">Questions? WhatsApp: +234 903 740 3429</p></div>'
+  const headerHtml = `<div style="background:#0D0D0D;padding:32px 40px;text-align:center"><h1 style="font-family:Georgia,serif;color:#B8882C;font-size:22px;margin:0;letter-spacing:0.06em">${storeName}</h1></div>`
+  const footerHtml = `<div style="background:#F5F4F0;padding:24px 40px;text-align:center;font-size:12px;color:#7A7069;margin-top:40px"><p style="margin:0">${storeName}</p>${whatsapp ? `<p style="margin:6px 0 0">Questions? WhatsApp: ${whatsapp}</p>` : ''}</div>`
 
   // ── Customer confirmation ──────────────────────────────────────────────────
   const customerHtml =
@@ -263,14 +270,14 @@ async function sendOrderEmails(payload: CheckoutPayload, orderId: string) {
 
   await Promise.all([
     transporter.sendMail({
-      from: '"The Jeweller\'s Hub" <bhettycollection@gmail.com>',
+      from: `"${storeName}" <${gmailUser}>`,
       to: payload.customerEmail,
-      subject: 'Your order is confirmed — The Jeweller\'s Hub',
+      subject: `Your order is confirmed — ${storeName}`,
       html: customerHtml,
     }),
     transporter.sendMail({
-      from: '"The Jeweller\'s Hub" <bhettycollection@gmail.com>',
-      to: adminEmails,
+      from: `"${storeName}" <${gmailUser}>`,
+      to: storeEmail,
       subject: 'New order: ' + formatPrice(payload.totalKobo) + ' from ' + payload.customerName,
       html: adminHtml,
     }),

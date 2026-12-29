@@ -7,7 +7,7 @@ export default function TermsPage() {
         <h1 className="font-display font-bold text-3xl md:text-5xl text-[#0D0D0D] mb-12">Terms & Conditions</h1>
         <div className="bg-white rounded-xl shadow-sm p-8 md:p-12 border border-[rgba(13,13,13,0.05)]">
           <div className="prose prose-lg max-w-none text-[#7A7069]">
-      <p>Welcome to Bhetty Collection. By accessing or using our website, you agree to be bound by these Terms and Conditions.</p>
+      <p>Welcome to our store. By accessing or using our website, you agree to be bound by these Terms and Conditions.</p>
       <h2 className="text-xl font-bold text-[#0D0D0D] mt-8 mb-4">Use of Website</h2>
       <p>You may use our website for lawful purposes only. You must not use our site in any way that causes, or may cause, damage to the website or impairment of the availability or accessibility of the website.</p>
       <h2 className="text-xl font-bold text-[#0D0D0D] mt-8 mb-4">Pricing and Availability</h2>

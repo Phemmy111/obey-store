@@ -24,14 +24,16 @@ export default function AdminMobileNav({
     { href: '/admin/products', label: '💎 Products' },
     { href: '/admin/categories', label: '🗂 Categories' },
     { href: '/admin/orders', label: '📦 Orders' },
+    { href: '/admin/hero', label: '✨ Hero Section' },
     { href: '/admin/media-sliders', label: '🖼 Media Sliders' },
+    { href: '/admin/footer', label: '📄 Footer' },
     { href: '/admin/customers', label: '👤 Customers' },
     { href: '/admin/reviews', label: '⭐ Reviews' },
     { href: '/admin/discounts', label: '🏷 Discounts' },
     { href: '/admin/delivery', label: '🚚 Delivery' },
     { href: '/admin/transactions', label: '💳 Transactions' },
     { href: '/admin/admins', label: '🔐 Admins' },
-    { href: '/admin/settings', label: '⚙️ Settings' },
+    { href: '/admin/settings', label: '🎨 Branding & Settings' },
   ]
 
   return (

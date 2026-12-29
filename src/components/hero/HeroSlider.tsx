@@ -34,36 +34,60 @@ function parseLine(text: string): LP[] {
   return parts.length ? parts : [{ t: text, g: false }]
 }
 
-// ─── Default homepage slides ────────────────────────────────────────────────
-const slides = [
-  {
-    bg: 'radial-gradient(ellipse at 75% 50%, #2D1A22 0%, #1A1F26 65%)',
-    eyebrow: 'Bhetty Collection',
-    lines: ['Chic, Unique', '& Everything', '*In Between*.'],
-    sub: 'Male & Female Wears, Shoes, Bags & Accessories curated for the bold and the stylish. Fast delivery across Nigeria.',
-    cta: { label: 'Shop the Collection', href: '/shop' },
-    cta2: { label: 'Female Wears', href: '/shop/category/female-wears' },
-    accentX: '68%', accentY: '40%',
-  },
-  {
-    bg: 'radial-gradient(ellipse at 25% 55%, #261D14 0%, #1A1F26 65%)',
-    eyebrow: 'Male & Female Wears',
-    lines: ['Elevate', 'Your', '*Wardrobe*.'],
-    sub: 'Statement outfits, tailored fits, and everyday essentials for men and women.',
-    cta: { label: 'Shop Male Wears', href: '/shop/category/male-wears' },
-    accentX: '25%', accentY: '60%',
-  },
-  {
-    bg: 'radial-gradient(ellipse at 55% 25%, #2B1720 0%, #1A1F26 65%)',
-    eyebrow: 'Shoes, Bags & Accessories',
-    lines: ['Complete', 'Every', '*Look*.'],
-    sub: 'Statement footwear, structured bags, and finishing touches for every occasion.',
-    cta: { label: 'Shop Shoes & Bags', href: '/shop/category/shoes' },
-    accentX: '55%', accentY: '20%',
-  },
-]
+export interface HeroStoreInfo {
+  name: string
+  tagline?: string | null
+  logo_url?: string | null
+  primary_color?: string | null
+}
 
-// Category page gradient fallbacks (rich blacks-with-gold tint, no AI stock photos)
+export interface HeroSettingsProp {
+  eyebrow?: string
+  headline?: string
+  subtext?: string
+  ctaLabel?: string
+  ctaHref?: string
+  cta2Label?: string
+  cta2Href?: string
+  animationStyle?: 'mask' | 'fade' | 'slide' | 'zoom'
+}
+
+function buildDefaultSlides(store?: HeroStoreInfo, heroSettings?: HeroSettingsProp) {
+  const storeName = store?.name || 'Welcome'
+  const storeTagline =
+    heroSettings?.subtext?.trim() ||
+    store?.tagline?.trim() ||
+    `Discover quality products curated by ${storeName}. Fast delivery and friendly support.`
+  const eyebrow = heroSettings?.eyebrow?.trim() || storeName
+  const customHeadline = heroSettings?.headline?.trim()
+  const lines = customHeadline
+    ? customHeadline.split('\n').filter(Boolean)
+    : [`Welcome to`, `*${storeName}*.`]
+
+  const cta = {
+    label: heroSettings?.ctaLabel?.trim() || 'Shop the Collection',
+    href: heroSettings?.ctaHref?.trim() || '/shop',
+  }
+  const cta2 =
+    heroSettings?.cta2Label?.trim() && heroSettings?.cta2Href?.trim()
+      ? { label: heroSettings.cta2Label.trim(), href: heroSettings.cta2Href.trim() }
+      : undefined
+
+  return [
+    {
+      bg: 'radial-gradient(ellipse at 75% 50%, #2D1A22 0%, #1A1F26 65%)',
+      eyebrow,
+      lines,
+      sub: storeTagline,
+      cta,
+      cta2,
+      accentX: '68%',
+      accentY: '40%',
+    },
+  ]
+}
+
+// Category page gradient fallbacks
 const CAT_BG = [
   'radial-gradient(ellipse at 70% 45%, #1A1208 0%, #080808 70%)',
   'radial-gradient(ellipse at 30% 60%, #0E0A14 0%, #060606 70%)',
@@ -80,18 +104,24 @@ const GOLD_GRAD =
 export default function HeroSlider({
   sliderConfig,
   pageContext,
+  store,
+  heroSettings,
 }: {
   sliderConfig?: any
   pageContext?: any
+  store?: HeroStoreInfo
+  heroSettings?: HeroSettingsProp
 }) {
   const rm = useReducedMotion()
+  const animationStyle = heroSettings?.animationStyle ?? 'mask'
 
   // Normalise text slides
+  const defaultSlides = buildDefaultSlides(store, heroSettings)
   const textSlides: any[] = Array.isArray(pageContext)
     ? pageContext
     : pageContext
     ? [pageContext]
-    : slides
+    : defaultSlides
 
   // Normalise media items — use DB uploads when available, else gradient-per-text-slide
   const mediaItems: any[] =
@@ -270,24 +300,26 @@ export default function HeroSlider({
         }}
       />
 
-      {/* ── JH watermark ──────────────────────────────────────────────────── */}
-      <div
-        className="absolute right-0 top-0 bottom-0 pointer-events-none select-none hidden md:block"
-        style={{ width: '50%', opacity: 0.045, zIndex: 3 }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/logo.jpg"
-          alt=""
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            objectPosition: 'right center',
-            filter: 'invert(1)',
-          }}
-        />
-      </div>
+      {/* ── Store watermark ───────────────────────────────────────────────── */}
+      {store?.logo_url && (
+        <div
+          className="absolute right-0 top-0 bottom-0 pointer-events-none select-none hidden md:block"
+          style={{ width: '50%', opacity: 0.045, zIndex: 3 }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={store.logo_url}
+            alt=""
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              objectPosition: 'right center',
+              filter: 'invert(1)',
+            }}
+          />
+        </div>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════════
           TEXT LAYER — keyed on active so CSS animations restart each slide
@@ -357,6 +389,12 @@ export default function HeroSlider({
                         display: 'block',
                         animation: rm
                           ? undefined
+                          : animationStyle === 'fade'
+                          ? `blurFadeIn 0.8s cubic-bezier(0.22,1,0.36,1) ${0.25 + li * 0.12}s both`
+                          : animationStyle === 'slide'
+                          ? `slotIn 0.7s cubic-bezier(0.22,1,0.36,1) ${0.25 + li * 0.12}s both`
+                          : animationStyle === 'zoom'
+                          ? `blurFadeIn 0.65s ease-out ${0.2 + li * 0.1}s both`
                           : `maskUp 0.8s cubic-bezier(0.22,1,0.36,1) ${0.3 + li * 0.12}s both`,
                       }}
                     >

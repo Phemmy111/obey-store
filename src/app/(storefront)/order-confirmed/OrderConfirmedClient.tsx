@@ -45,8 +45,8 @@ function ConfirmedContent({ bankDetails, whatsappNumber }: { bankDetails: BankDe
 
         <p style={{ color: '#7A7069', fontSize: '0.95rem', lineHeight: 1.7, marginBottom: '28px' }}>
           {isTransfer
-            ? 'Thank you for shopping with Bhetty Collection! Your order has been saved with pending status. Complete your bank transfer below and send your receipt on WhatsApp for quick confirmation.'
-            : "Thank you for shopping with Bhetty Collection. Your payment was successful and we've received your order. A confirmation email is on its way to your inbox."}
+            ? 'Thank you for your order! Your order has been saved with pending status. Complete your bank transfer below and send your receipt on WhatsApp for quick confirmation.'
+            : "Thank you for your order. Your payment was successful and we've received your order. A confirmation email is on its way to your inbox."}
         </p>
 
         {ref && (

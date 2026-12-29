@@ -32,8 +32,7 @@ export default function ContactPage() {
               <h2 className="text-xl font-bold text-[#0D0D0D] mb-4">Get in Touch</h2>
               <p className="text-[#7A7069] mb-6">Have a question or need assistance? We're here to help.</p>
               <div className="space-y-4 text-[#7A7069]">
-                <p><strong>Email:</strong> bhettycollection@gmail.com</p>
-                <p><strong>WhatsApp:</strong> +234 903 740 3429</p>
+                <p>Use the form to send us a message and our team will respond as soon as possible.</p>
                 <p><strong>Hours:</strong> Mon - Fri, 9am - 6pm (WAT)</p>
               </div>
             </div>

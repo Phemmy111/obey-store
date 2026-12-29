@@ -12,15 +12,23 @@ export async function sendContactMessage(formData: FormData) {
   }
 
   try {
+    const { getCurrentStorefront } = await import('@/lib/current-store')
+    const store = await getCurrentStorefront()
+    const gmailUser = process.env.GMAIL_USER || ''
+    const storeName = store?.name || 'Obey Store'
+    const recipient = store?.email || gmailUser
+
+    if (!gmailUser || !recipient) {
+      return { success: false, error: 'Store contact email is not configured yet.' }
+    }
+
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
-        user: 'bhettycollection@gmail.com',
+        user: gmailUser,
         pass: process.env.GMAIL_APP_PASSWORD || ''
       }
     })
-
-    const adminEmails = ['femiadeleke2020@gmail.com']
 
     const htmlContent = `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
@@ -33,8 +41,8 @@ export async function sendContactMessage(formData: FormData) {
     `
 
     await transporter.sendMail({
-      from: `"Bhetty Collection Contact" <bhettycollection@gmail.com>`,
-      to: adminEmails,
+      from: `"${storeName} Contact" <${gmailUser}>`,
+      to: recipient,
       replyTo: email,
       subject: `New Message from ${name} via Contact Form`,
       html: htmlContent,

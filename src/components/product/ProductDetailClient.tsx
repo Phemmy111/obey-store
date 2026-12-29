@@ -573,7 +573,7 @@ export default function ProductDetailClient({ product, relatedProducts }: { prod
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-xl font-bold text-[#1A1F26]">Bhetty Collection Size Guide</h3>
+              <h3 className="font-display text-xl font-bold text-[#1A1F26]">Size Guide</h3>
               <button
                 type="button"
                 onClick={() => setSizeGuideOpen(false)}

@@ -16,11 +16,13 @@ export default async function HomePage() {
     return <ObeyStoreLanding />
   }
 
-  const [sliderConfig, allSliders, allProducts, contact] = await Promise.all([
+  const { getHeroSettings } = await import('@/lib/site-settings')
+  const [sliderConfig, allSliders, allProducts, contact, heroSettings] = await Promise.all([
     getSliderConfig('/'),
     getAllSlidersConfig(),
     getProducts(),
-    getSiteContactSettings()
+    getSiteContactSettings(store.id),
+    getHeroSettings(store.id),
   ])
   const whatsapp = store.whatsapp_number || contact.whatsappNumber
   const newArrivals = allProducts.slice(0, 4)
@@ -76,7 +78,7 @@ export default async function HomePage() {
       `}</style>
 
       {/* ── HERO SLIDER ─────────────────────────────────────────────────── */}
-      <HeroSlider sliderConfig={sliderConfig} />
+      <HeroSlider sliderConfig={sliderConfig} store={store} heroSettings={heroSettings} />
 
       {/* ── TRUST STRIP ──────────────────────────────────────────────────── */}
       <section style={{ backgroundColor: '#F5F4F0', borderTop: '1px solid rgba(13,13,13,0.06)', borderBottom: '1px solid rgba(13,13,13,0.06)', padding: '1.25rem 0' }}>

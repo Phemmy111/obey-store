@@ -28,7 +28,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           eyebrow: 'The Full Collection',
           lines: ['Everything', 'In One', 'Place.'],
           highlight: 0,
-          sub: 'Browse the complete Bhetty Collection catalog — male & female wears, shoes, bags, and accessories.',
+          sub: 'Browse our complete catalog of curated products and latest arrivals.',
           cta: { href: '/shop', label: 'Browse All' },
           accentX: '70%', accentY: '30%'
         }} />

@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react'
 import { Show, UserButton } from '@clerk/nextjs'
 import { useCartStore } from '@/store/cart'
 
-function CartTrigger({ scrolled }: { scrolled: boolean }) {
+function CartTrigger({ scrolled, primaryColor }: { scrolled: boolean; primaryColor: string }) {
   const { items, setIsOpen } = useCartStore()
   const [mounted, setMounted] = useState(false)
 
@@ -27,7 +27,7 @@ function CartTrigger({ scrolled }: { scrolled: boolean }) {
       {mounted && itemCount > 0 && (
         <span
           className="absolute -top-0.5 -right-0.5 h-[18px] w-[18px] rounded-full text-[10px] font-bold flex items-center justify-center"
-          style={{ backgroundColor: '#E85D75', color: '#FFFFFF' }}
+          style={{ backgroundColor: primaryColor, color: '#FFFFFF' }}
         >
           {itemCount}
         </span>
@@ -36,23 +36,39 @@ function CartTrigger({ scrolled }: { scrolled: boolean }) {
   )
 }
 
-const navLinks = [
-  { href: '/shop', label: 'Shop All' },
-  { href: '/shop/category/male-wears', label: 'Male Wears' },
-  { href: '/shop/category/female-wears', label: 'Female Wears' },
-  { href: '/shop/category/shoes', label: 'Shoes' },
-  { href: '/shop/category/bags', label: 'Bags' },
-  { href: '/shop/category/accessories', label: 'Accessories' },
-]
+export interface HeaderCategory {
+  name: string
+  slug: string
+}
+
+export interface HeaderProps {
+  storeName?: string
+  logoUrl?: string | null
+  primaryColor?: string
+  categories?: HeaderCategory[]
+}
 
 import { useRouter } from 'next/navigation'
 
-export default function Header() {
+export default function Header({
+  storeName = 'Store',
+  logoUrl = null,
+  primaryColor = '#E85D75',
+  categories = [],
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const router = useRouter()
+
+  const navLinks = [
+    { href: '/shop', label: 'Shop All' },
+    ...categories.slice(0, 5).map((cat) => ({
+      href: `/shop/category/${cat.slug}`,
+      label: cat.name,
+    })),
+  ]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60)
@@ -73,20 +89,29 @@ export default function Header() {
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 flex-shrink-0">
-          <div className="relative w-10 h-10 flex-shrink-0 rounded-full overflow-hidden border border-[#D4AF37]/40">
-            <Image
-              src="/brand/logo.jpg"
-              alt="Bhetty Collection"
-              fill
-              className="object-cover"
-              priority
-            />
-          </div>
+          {logoUrl ? (
+            <div className="relative w-10 h-10 flex-shrink-0 rounded-full overflow-hidden border border-[#D4AF37]/40">
+              <Image
+                src={logoUrl}
+                alt={storeName}
+                fill
+                className="object-cover"
+                priority
+              />
+            </div>
+          ) : (
+            <div
+              className="w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center font-display font-bold text-base text-white border border-white/20"
+              style={{ backgroundColor: primaryColor }}
+            >
+              {storeName.charAt(0).toUpperCase()}
+            </div>
+          )}
           <span
             className="font-display text-lg font-bold leading-tight hidden sm:block"
             style={{ color: scrolled ? '#1A1F26' : '#FFFFFF' }}
           >
-            Bhetty Collection
+            {storeName}
           </span>
         </Link>
 
@@ -101,7 +126,7 @@ export default function Header() {
                 color: scrolled ? '#1A1F26' : 'rgba(255,255,255,0.9)',
                 letterSpacing: '0.04em',
               }}
-              onMouseEnter={e => (e.currentTarget.style.color = '#E85D75')}
+              onMouseEnter={e => (e.currentTarget.style.color = primaryColor)}
               onMouseLeave={e => (e.currentTarget.style.color = scrolled ? '#1A1F26' : 'rgba(255,255,255,0.9)')}
             >
               {link.label}
@@ -175,7 +200,7 @@ export default function Header() {
             </Show>
           </span>
           
-          <CartTrigger scrolled={scrolled} />
+          <CartTrigger scrolled={scrolled} primaryColor={primaryColor} />
 
           <button
             className="md:hidden p-2 rounded-full transition-colors hover:bg-black/5"

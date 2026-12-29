@@ -123,3 +123,95 @@ export async function getBankDetails(storeId?: string): Promise<BankDetails> {
     return DEFAULT_BANK_DETAILS
   }
 }
+
+export type HeroAnimationStyle = 'mask' | 'fade' | 'slide' | 'zoom'
+
+export interface HeroSettings {
+  eyebrow: string
+  headline: string
+  subtext: string
+  ctaLabel: string
+  ctaHref: string
+  cta2Label: string
+  cta2Href: string
+  animationStyle: HeroAnimationStyle
+}
+
+export const DEFAULT_HERO_SETTINGS: HeroSettings = {
+  eyebrow: '',
+  headline: '',
+  subtext: '',
+  ctaLabel: 'Shop Now',
+  ctaHref: '/shop',
+  cta2Label: '',
+  cta2Href: '',
+  animationStyle: 'mask',
+}
+
+export async function getHeroSettings(storeId?: string): Promise<HeroSettings> {
+  try {
+    const row = storeId
+      ? await queryOne<{ value: Partial<HeroSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'hero_settings' AND store_id = $1 LIMIT 1`,
+          [storeId]
+        )
+      : await queryOne<{ value: Partial<HeroSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'hero_settings' LIMIT 1`
+        )
+    if (row?.value && typeof row.value === 'object') {
+      return {
+        ...DEFAULT_HERO_SETTINGS,
+        ...Object.fromEntries(
+          Object.entries(row.value).filter(([, v]) => typeof v === 'string')
+        ),
+      }
+    }
+    return DEFAULT_HERO_SETTINGS
+  } catch (err) {
+    console.error('Error fetching hero settings:', err)
+    return DEFAULT_HERO_SETTINGS
+  }
+}
+
+export interface FooterSettings {
+  bio: string
+  copyrightText: string
+  showSocials: boolean
+  showWhatsapp: boolean
+}
+
+export const DEFAULT_FOOTER_SETTINGS: FooterSettings = {
+  bio: '',
+  copyrightText: '',
+  showSocials: true,
+  showWhatsapp: true,
+}
+
+export async function getFooterSettings(storeId?: string): Promise<FooterSettings> {
+  try {
+    const row = storeId
+      ? await queryOne<{ value: Partial<FooterSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'footer_settings' AND store_id = $1 LIMIT 1`,
+          [storeId]
+        )
+      : await queryOne<{ value: Partial<FooterSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'footer_settings' LIMIT 1`
+        )
+    if (row?.value && typeof row.value === 'object') {
+      return {
+        bio: typeof row.value.bio === 'string' ? row.value.bio : '',
+        copyrightText:
+          typeof row.value.copyrightText === 'string' ? row.value.copyrightText : '',
+        showSocials:
+          typeof row.value.showSocials === 'boolean' ? row.value.showSocials : true,
+        showWhatsapp:
+          typeof row.value.showWhatsapp === 'boolean' ? row.value.showWhatsapp : true,
+      }
+    }
+    return DEFAULT_FOOTER_SETTINGS
+  } catch (err) {
+    console.error('Error fetching footer settings:', err)
+    return DEFAULT_FOOTER_SETTINGS
+  }
+}
+
