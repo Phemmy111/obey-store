@@ -128,17 +128,17 @@ export default async function HomePage() {
   }))
 
   return (
-    <div style={{ backgroundColor: '#FAF8F5' }}>
+    <div style={{ backgroundColor: 'var(--color-store-bg, #FAF8F5)' }}>
       <style>{`
-        .cat-pill { padding: 0.5rem 1.25rem; background-color: transparent; border: 1px solid rgba(26,31,38,0.2); color: #1A1F26; font-size: 0.75rem; font-weight: 600; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; transition: border-color 0.2s, color 0.2s; }
-        .cat-pill:hover { border-color: #E85D75; color: #E85D75; }
+        .cat-pill { padding: 0.5rem 1.25rem; background-color: transparent; border: 1px solid rgba(26,31,38,0.2); color: var(--color-store-dark, #1A1F26); font-size: 0.75rem; font-weight: 600; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; transition: border-color 0.2s, color 0.2s; }
+        .cat-pill:hover { border-color: var(--color-store-primary, #E85D75); color: var(--color-store-primary, #E85D75); }
         .cat-tile { background: #E5E0D8; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 3/4; padding: 1.5rem; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s; border: 1px solid rgba(212,175,55,0.15); border-radius: 4px; }
         .cat-tile:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -10px rgba(26,31,38,0.15); }
-        .cat-tile::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3px; width: 0; background-color: #E85D75; transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 2; }
+        .cat-tile::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3px; width: 0; background-color: var(--color-store-primary, #E85D75); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 2; }
         .cat-tile:hover::after { width: 100%; }
         .cat-tile-overlay { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; background: linear-gradient(to top, rgba(232,93,117,0.12), transparent); z-index: 1; }
         .cat-tile:hover .cat-tile-overlay { opacity: 1; }
-        .shop-all-link { color: #E85D75; border-bottom: 1px solid #E85D75; transition: opacity 0.2s; }
+        .shop-all-link { color: var(--color-store-primary, #E85D75); border-bottom: 1px solid var(--color-store-primary, #E85D75); transition: opacity 0.2s; }
         .shop-all-link:hover { opacity: 0.75; }
         .arrival-card { transition: transform 0.4s; cursor: pointer; }
         .arrival-card:hover { transform: translateY(-4px); }
@@ -165,14 +165,14 @@ export default async function HomePage() {
       <HeroSlider sliderConfig={sliderConfig} store={store} heroSettings={heroSettings} />
 
       {/* ── TRUST STRIP ──────────────────────────────────────────────────── */}
-      <section style={{ backgroundColor: '#F5F4F0', borderTop: '1px solid rgba(13,13,13,0.06)', borderBottom: '1px solid rgba(13,13,13,0.06)', padding: '1.25rem 0' }}>
+      <section style={{ backgroundColor: 'var(--color-store-surface, #F5F4F0)', borderTop: '1px solid rgba(13,13,13,0.06)', borderBottom: '1px solid rgba(13,13,13,0.06)', padding: '1.25rem 0' }}>
         <div className="marquee-container" style={{ fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#7A7069', fontWeight: 600 }}>
           <div className="marquee-content">
             {/* We duplicate the array 4 times so the scrolling is perfectly endless and seamless */}
             {[...Array(4)].flatMap((_, arrayIndex) => (
               ['Secure Paystack Checkout', 'Delivery Across All 36 States', 'Premium Quality Pieces', 'WhatsApp Customer Support', 'Authentic Products Guaranteed', 'Handcrafted Elegance', '100% Secure Checkout', 'Fast Nationwide Shipping'].map((item, i) => (
                 <span key={`${arrayIndex}-${i}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0 2.5rem' }}>
-                  <span style={{ display: 'inline-block', width: '4px', height: '4px', borderRadius: '50%', backgroundColor: '#B8882C', flexShrink: 0 }} />
+                  <span style={{ display: 'inline-block', width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'var(--color-store-accent, #B8882C)', flexShrink: 0 }} />
                   {item}
                 </span>
               ))
@@ -186,8 +186,8 @@ export default async function HomePage() {
         <Reveal>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
             <div>
-              <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: '#B8882C', marginBottom: '0.75rem' }}>Explore</p>
-              <h2 className="font-display font-bold" style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.8rem)', color: '#0D0D0D', lineHeight: 1.15 }}>Shop by Category</h2>
+              <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'var(--color-store-accent, #B8882C)', marginBottom: '0.75rem' }}>Explore</p>
+              <h2 className="font-display font-bold" style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.8rem)', color: 'var(--color-store-text, #0D0D0D)', lineHeight: 1.15 }}>Shop by Category</h2>
             </div>
             <Link href="/shop" className="shop-all-link hidden md:inline-flex" style={{ fontSize: '0.85rem', fontWeight: 600, paddingBottom: '2px' }}>View All →</Link>
           </div>
@@ -203,7 +203,7 @@ export default async function HomePage() {
                   !cat.isVideo && cat.url
                     ? { backgroundImage: `url(${cat.url})`, backgroundSize: 'cover', backgroundPosition: 'center' }
                     : !cat.isVideo
-                    ? { background: `linear-gradient(145deg, #1A1F26 0%, ${store.primary_color || '#2D1A22'} 100%)` }
+                    ? { background: `linear-gradient(145deg, var(--color-store-dark, #1A1F26) 0%, var(--color-store-primary, #2D1A22) 100%)` }
                     : {}
                 }
               >
@@ -223,16 +223,16 @@ export default async function HomePage() {
 
       {/* ── BRAND STATEMENT ──────────────────────────────────────────────── */}
       {/* Changed to uniform ash with dark text and gold accents */}
-      <section style={{ backgroundColor: '#F5F4F0', position: 'relative', overflow: 'hidden', padding: '4rem 1.25rem', borderTop: '1px solid rgba(13,13,13,0.06)' }}>
-        <div className="absolute inset-0" style={{ opacity: 0.05, backgroundImage: 'repeating-linear-gradient(45deg, #B8882C 0px, #B8882C 1px, transparent 1px, transparent 80px)' }} />
+      <section style={{ backgroundColor: 'var(--color-store-surface, #F5F4F0)', position: 'relative', overflow: 'hidden', padding: '4rem 1.25rem', borderTop: '1px solid rgba(13,13,13,0.06)' }}>
+        <div className="absolute inset-0" style={{ opacity: 0.05, backgroundImage: 'repeating-linear-gradient(45deg, var(--color-store-accent, #B8882C) 0px, var(--color-store-accent, #B8882C) 1px, transparent 1px, transparent 80px)' }} />
         <Reveal>
           <div className="relative z-10 max-w-4xl mx-auto text-center">
-            <div style={{ width: '48px', height: '2px', backgroundColor: '#B8882C', margin: '0 auto 1.5rem' }} />
-            <blockquote className="font-display italic" style={{ fontSize: 'clamp(1.6rem, 4vw, 3rem)', color: '#0D0D0D', lineHeight: 1.3, letterSpacing: '-0.01em' }}>
+            <div style={{ width: '48px', height: '2px', backgroundColor: 'var(--color-store-accent, #B8882C)', margin: '0 auto 1.5rem' }} />
+            <blockquote className="font-display italic" style={{ fontSize: 'clamp(1.6rem, 4vw, 3rem)', color: 'var(--color-store-text, #0D0D0D)', lineHeight: 1.3, letterSpacing: '-0.01em' }}>
               &ldquo;Every piece tells a story.<br />
-              <span style={{ color: '#B8882C' }}>What will yours say?</span>&rdquo;
+              <span style={{ color: 'var(--color-store-accent, #B8882C)' }}>What will yours say?</span>&rdquo;
             </blockquote>
-            <div style={{ width: '48px', height: '2px', backgroundColor: '#B8882C', margin: '1.5rem auto 0' }} />
+            <div style={{ width: '48px', height: '2px', backgroundColor: 'var(--color-store-accent, #B8882C)', margin: '1.5rem auto 0' }} />
           </div>
         </Reveal>
       </section>
@@ -242,8 +242,8 @@ export default async function HomePage() {
         <Reveal>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
             <div>
-              <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: '#B8882C', marginBottom: '0.75rem' }}>Just In</p>
-              <h2 className="font-display font-bold" style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.8rem)', color: '#0D0D0D', lineHeight: 1.15 }}>New Arrivals</h2>
+              <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'var(--color-store-accent, #B8882C)', marginBottom: '0.75rem' }}>Just In</p>
+              <h2 className="font-display font-bold" style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.8rem)', color: 'var(--color-store-text, #0D0D0D)', lineHeight: 1.15 }}>New Arrivals</h2>
             </div>
           </div>
         </Reveal>
@@ -276,10 +276,10 @@ export default async function HomePage() {
                   })()}
                 </div>
                 <div style={{ marginTop: '1rem' }}>
-                  <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: '#B8882C', marginBottom: '0.25rem' }}>
+                  <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--color-store-accent, #B8882C)', marginBottom: '0.25rem' }}>
                     {product.categories?.name}
                   </p>
-                  <h3 className="font-display font-bold" style={{ fontSize: '1.1rem', color: '#0D0D0D', marginBottom: '0.25rem' }}>
+                  <h3 className="font-display font-bold" style={{ fontSize: '1.1rem', color: 'var(--color-store-text, #0D0D0D)', marginBottom: '0.25rem' }}>
                     {product.name}
                   </h3>
                   <p style={{ fontSize: '0.85rem', color: '#7A7069', fontWeight: 500 }}>
@@ -294,9 +294,9 @@ export default async function HomePage() {
       </section>
 
       {/* ─── INSTAGRAM & TIKTOK LOOKBOOK ──────────────────────────────── */}
-      <section style={{ backgroundColor: '#1A1F26', color: '#FFFFFF', padding: '72px 24px' }}>
+      <section style={{ backgroundColor: 'var(--color-store-dark, #1A1F26)', color: '#FFFFFF', padding: '72px 24px' }}>
         <div className="max-w-7xl mx-auto text-center">
-          <p style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.25em', textTransform: 'uppercase', color: '#D4AF37', marginBottom: '0.75rem' }}>
+          <p style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--color-store-accent, #D4AF37)', marginBottom: '0.75rem' }}>
             {contact.instagramHandle} · {contact.tiktokHandle}
           </p>
           <h2 className="font-display font-bold" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)', color: '#FFFFFF', marginBottom: '0.75rem' }}>

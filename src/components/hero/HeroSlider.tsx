@@ -62,9 +62,9 @@ export interface HeroSettingsProp {
 }
 
 const SLIDE_GRADIENTS = [
-  'radial-gradient(ellipse at 75% 50%, #2D1A22 0%, #1A1F26 65%)',
-  'radial-gradient(ellipse at 25% 55%, #261D14 0%, #1A1F26 65%)',
-  'radial-gradient(ellipse at 55% 25%, #2B1720 0%, #1A1F26 65%)',
+  'radial-gradient(ellipse at 75% 50%, color-mix(in srgb, var(--color-store-primary, #2D1A22) 38%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
+  'radial-gradient(ellipse at 25% 55%, color-mix(in srgb, var(--color-store-accent, #261D14) 30%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
+  'radial-gradient(ellipse at 55% 25%, color-mix(in srgb, var(--color-store-primary, #2B1720) 32%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
 ]
 
 function buildDefaultSlides(store?: HeroStoreInfo, heroSettings?: HeroSettingsProp) {
@@ -112,7 +112,7 @@ const CAT_BG = [
 ]
 
 const GOLD_GRAD =
-  'linear-gradient(90deg, #8C6518 0%, #D4A84B 35%, #F0D080 50%, #D4A84B 65%, #8C6518 100%)'
+  'linear-gradient(90deg, var(--color-store-accent, #8C6518) 0%, var(--color-store-accent, #D4A84B) 35%, color-mix(in srgb, var(--color-store-accent, #F0D080) 70%, white) 50%, var(--color-store-accent, #D4A84B) 65%, var(--color-store-primary, #8C6518) 100%)'
 
 // ─── Component ──────────────────────────────────────────────────────────────
 export default function HeroSlider({
@@ -227,7 +227,7 @@ export default function HeroSlider({
   return (
     <section
       className="relative w-full overflow-hidden"
-      style={{ minHeight: '100vh', backgroundColor: '#080808' }}
+      style={{ minHeight: '100vh', backgroundColor: 'var(--color-store-dark, #080808)' }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -289,7 +289,7 @@ export default function HeroSlider({
               style={{
                 opacity: 0.025,
                 backgroundImage:
-                  'repeating-linear-gradient(-45deg, #B8882C 0px, #B8882C 1px, transparent 1px, transparent 55px)',
+                  'repeating-linear-gradient(-45deg, var(--color-store-accent, #B8882C) 0px, var(--color-store-accent, #B8882C) 1px, transparent 1px, transparent 55px)',
                 zIndex: 2,
               }}
             />
@@ -366,7 +366,7 @@ export default function HeroSlider({
                   display: 'block',
                   width: '36px',
                   height: '1px',
-                  backgroundColor: '#B8882C',
+                  backgroundColor: 'var(--color-store-accent, #B8882C)',
                   flexShrink: 0,
                 }}
               />
@@ -376,7 +376,7 @@ export default function HeroSlider({
                   fontWeight: 600,
                   letterSpacing: '0.28em',
                   textTransform: 'uppercase',
-                  color: '#B8882C',
+                  color: 'var(--color-store-accent, #B8882C)',
                 }}
               >
                 {textSlide?.eyebrow ?? ''}
@@ -422,7 +422,7 @@ export default function HeroSlider({
                             <em
                               style={{
                                 fontStyle: 'italic',
-                                color: '#B8882C',
+                                color: 'var(--color-store-accent, #B8882C)',
                                 backgroundImage: GOLD_GRAD,
                                 backgroundSize: '200% auto',
                                 WebkitBackgroundClip: 'text',
@@ -477,7 +477,7 @@ export default function HeroSlider({
                     style={{
                       display: 'block',
                       fontStyle: 'italic',
-                      color: '#B8882C',
+                      color: 'var(--color-store-accent, #B8882C)',
                       backgroundImage: GOLD_GRAD,
                       backgroundSize: '200% auto',
                       WebkitBackgroundClip: 'text',
@@ -560,7 +560,7 @@ export default function HeroSlider({
                 border: 'none',
                 padding: 0,
                 cursor: 'pointer',
-                backgroundColor: i === active ? '#B8882C' : 'rgba(255,255,255,0.3)',
+                backgroundColor: i === active ? 'var(--color-store-accent, #B8882C)' : 'rgba(255,255,255,0.3)',
                 transition: 'width 0.4s ease, background-color 0.3s',
               }}
             />
@@ -576,7 +576,7 @@ export default function HeroSlider({
         <div
           style={{
             height: '100%',
-            backgroundColor: '#B8882C',
+            backgroundColor: 'var(--color-store-accent, #B8882C)',
             width: progress * 100 + '%',
             transition: 'width 0.1s linear',
           }}
@@ -619,7 +619,7 @@ export default function HeroSlider({
               left: 0,
               width: '100%',
               height: '50%',
-              backgroundColor: '#B8882C',
+              backgroundColor: 'var(--color-store-accent, #B8882C)',
               animation: rm ? undefined : 'scrollDrop 2s ease-in-out infinite',
             }}
           />

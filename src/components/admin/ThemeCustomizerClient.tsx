@@ -38,13 +38,50 @@ const COLOR_FIELDS: { key: keyof ThemeSettings; label: string; hint: string }[] 
   { key: 'darkBgColor', label: 'Dark / Footer', hint: 'Hero & footer' },
 ]
 
+export interface PreviewCategory {
+  name: string
+  slug: string
+  description: string
+  mediaUrl: string
+}
+
+export interface PreviewProduct {
+  id: string
+  name: string
+  priceKobo: number
+  categoryName: string
+  imageUrl: string
+}
+
+export interface PreviewHeroSettings {
+  eyebrow?: string
+  headline?: string
+  subtext?: string
+  ctaLabel?: string
+}
+
+function formatPreviewPrice(kobo: number): string {
+  const naira = Math.round((Number(kobo) || 0) / 100)
+  return `₦${naira.toLocaleString('en-NG')}`
+}
+
 function DetailedPreview({
   theme,
   storeName,
+  storeTagline,
+  storeLogoUrl,
+  heroSettings,
+  categories,
+  products,
   mode,
 }: {
   theme: ThemeSettings
   storeName: string
+  storeTagline: string
+  storeLogoUrl: string
+  heroSettings: PreviewHeroSettings
+  categories: PreviewCategory[]
+  products: PreviewProduct[]
   mode: 'desktop' | 'mobile'
 }) {
   const isMobile = mode === 'mobile'
@@ -56,31 +93,49 @@ function DetailedPreview({
       ? 'font-sans font-black uppercase tracking-tight'
       : 'font-sans font-semibold tracking-tight'
 
-  const sampleCats = ['General', 'New In', 'Featured']
-  const sampleProducts = [
-    { name: 'Signature Piece', price: '₦25,000' },
-    { name: 'Classic Drop', price: '₦18,500' },
-    { name: 'Studio Pick', price: '₦32,000' },
-  ]
-  const visibleProducts = isMobile ? sampleProducts.slice(0, 2) : sampleProducts
+  const displayCategories: PreviewCategory[] =
+    categories.length > 0
+      ? categories
+      : [
+          { name: 'General', slug: 'general', description: 'Everyday essentials', mediaUrl: '' },
+          { name: 'New In', slug: 'new-in', description: 'Latest arrivals', mediaUrl: '' },
+          { name: 'Featured', slug: 'featured', description: 'Top picks', mediaUrl: '' },
+        ]
+
+  const displayProducts: PreviewProduct[] =
+    products.length > 0
+      ? products
+      : [
+          { id: '1', name: 'Signature Piece', priceKobo: 2500000, categoryName: 'General', imageUrl: '' },
+          { id: '2', name: 'Classic Drop', priceKobo: 1850000, categoryName: 'New In', imageUrl: '' },
+          { id: '3', name: 'Studio Pick', priceKobo: 3200000, categoryName: 'Featured', imageUrl: '' },
+          { id: '4', name: 'Daily Essential', priceKobo: 1500000, categoryName: 'General', imageUrl: '' },
+        ]
+
+  const visibleProducts = isMobile ? displayProducts.slice(0, 4) : displayProducts.slice(0, 6)
   const fakeDomain = `${storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'my-store'}.obeystore.com`
+  const heroEyebrow = heroSettings.eyebrow?.trim() || storeName
+  const heroHeadline = (heroSettings.headline?.trim() || `Welcome to ${storeName}`).replace(/\*/g, '')
+  const heroSubtext = heroSettings.subtext?.trim() || storeTagline || `Discover quality products curated by ${storeName}.`
+  const heroCta = heroSettings.ctaLabel?.trim() || 'Shop Now'
+  const featuredImg = displayProducts[0]?.imageUrl || ''
 
   return (
     <div
-      className={`mx-auto overflow-hidden border border-black/15 shadow-lg transition-all duration-300 ${
+      className={`mx-auto overflow-hidden border border-black/15 shadow-lg transition-all duration-300 flex flex-col ${
         isMobile ? 'max-w-[330px] rounded-[28px] border-[6px] border-neutral-900' : 'w-full rounded-xl'
       }`}
       style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}
     >
       {/* ── CHROME BAR ── */}
       {isMobile ? (
-        <div className="bg-neutral-900 text-white/80 px-4 py-1 flex items-center justify-between text-[9px] font-medium">
+        <div className="bg-neutral-900 text-white/80 px-4 py-1 flex items-center justify-between text-[9px] font-medium shrink-0">
           <span>9:41</span>
           <span className="w-12 h-2.5 rounded-full bg-neutral-800" />
           <span>5G 100%</span>
         </div>
       ) : (
-        <div className="bg-neutral-100 border-b border-black/10 px-3 py-1.5 flex items-center gap-2">
+        <div className="bg-neutral-100 border-b border-black/10 px-3 py-1.5 flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-red-400" />
             <span className="w-2 h-2 rounded-full bg-amber-400" />
@@ -92,6 +147,7 @@ function DetailedPreview({
           <Search size={10} className="text-neutral-400" />
         </div>
       )}
+      <div className={`overflow-y-auto overscroll-contain ${isMobile ? 'max-h-[60vh]' : 'max-h-[460px]'}`}>
       {/* ── HEADER PREVIEW ── */}
       {theme.layoutId === 'streetwear' && (
         <div>
@@ -183,22 +239,27 @@ function DetailedPreview({
               className="inline-block text-[8px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border"
               style={{ borderColor: theme.accentColor, color: theme.accentColor }}
             >
-              {storeName}
+              {heroEyebrow}
             </span>
-            <h4 className={`${headingClass} text-lg leading-tight`}>Modern essentials</h4>
-            <p className="text-[10px] opacity-65">Clean, thoughtfully curated products.</p>
+            <h4 className={`${headingClass} text-lg leading-tight line-clamp-2`}>{heroHeadline}</h4>
+            <p className="text-[10px] opacity-65 line-clamp-2">{heroSubtext}</p>
             <span
               className="inline-block mt-1 px-3 py-1 rounded-full text-[9px] font-semibold text-white"
               style={{ backgroundColor: theme.primaryColor }}
             >
-              Browse Catalog →
+              {heroCta} →
             </span>
           </div>
           <div
-            className="h-24 rounded-xl border border-black/10 flex items-center justify-center text-[10px] opacity-40"
+            className="h-28 rounded-xl border border-black/10 overflow-hidden flex items-center justify-center text-[10px] opacity-70"
             style={{ backgroundColor: theme.surfaceColor }}
           >
-            Featured Product
+            {featuredImg ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={featuredImg} alt={displayProducts[0]?.name || storeName} className="w-full h-full object-cover" />
+            ) : (
+              <span>{storeName}</span>
+            )}
           </div>
         </div>
       )}
@@ -209,16 +270,17 @@ function DetailedPreview({
             className="inline-block text-[8px] font-black uppercase tracking-widest px-2 py-0.5 text-black mb-1.5"
             style={{ backgroundColor: theme.accentColor }}
           >
-            DROP 01
+            {heroEyebrow}
           </span>
-          <h4 className="text-2xl font-black uppercase tracking-tighter leading-none mb-2">
-            {storeName}
+          <h4 className="text-xl font-black uppercase tracking-tighter leading-none mb-1.5 line-clamp-2">
+            {heroHeadline}
           </h4>
+          <p className="text-[9px] text-white/75 uppercase tracking-wide mb-2.5 line-clamp-2">{heroSubtext}</p>
           <span
             className="inline-block px-3 py-1 text-[9px] font-black uppercase text-white border border-white"
             style={{ backgroundColor: theme.primaryColor }}
           >
-            SHOP THE DROP →
+            {heroCta} →
           </span>
         </div>
       )}
@@ -233,14 +295,15 @@ function DetailedPreview({
               className="inline-block px-2.5 py-0.5 rounded-full text-[8px] font-semibold uppercase tracking-widest text-white mb-1.5"
               style={{ backgroundColor: theme.primaryColor }}
             >
-              {storeName}
+              {heroEyebrow}
             </span>
-            <h4 className="font-display text-lg font-bold leading-tight mb-1">Welcome Home</h4>
+            <h4 className="font-display text-lg font-bold leading-tight mb-1 line-clamp-2">{heroHeadline}</h4>
+            <p className="text-[9px] opacity-65 mb-2 line-clamp-2">{heroSubtext}</p>
             <span
-              className="inline-block mt-1 px-3.5 py-1 rounded-full text-[9px] font-semibold text-white"
+              className="inline-block px-3.5 py-1 rounded-full text-[9px] font-semibold text-white"
               style={{ backgroundColor: theme.darkBgColor }}
             >
-              Explore Shop
+              {heroCta}
             </span>
           </div>
         </div>
@@ -250,18 +313,19 @@ function DetailedPreview({
         <div
           className="px-4 py-6 text-white"
           style={{
-            background: `radial-gradient(ellipse at 75% 50%, ${theme.primaryColor}44 0%, ${theme.darkBgColor} 70%)`,
+            background: `radial-gradient(ellipse at 75% 50%, color-mix(in srgb, ${theme.primaryColor} 38%, ${theme.darkBgColor}) 0%, ${theme.darkBgColor} 70%)`,
           }}
         >
           <p className="text-[8px] uppercase tracking-[0.25em] mb-1" style={{ color: theme.accentColor }}>
-            {storeName}
+            {heroEyebrow}
           </p>
-          <h4 className={`${headingClass} text-xl leading-tight mb-2`}>Curated for you.</h4>
+          <h4 className={`${headingClass} text-xl leading-tight mb-1.5 line-clamp-2`}>{heroHeadline}</h4>
+          <p className="text-[9px] text-white/75 mb-2.5 max-w-[260px] line-clamp-2">{heroSubtext}</p>
           <span
             className="inline-block px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-black"
             style={{ backgroundColor: theme.accentColor, borderRadius: radiusPx }}
           >
-            Shop Now
+            {heroCta}
           </span>
         </div>
       )}
@@ -270,9 +334,9 @@ function DetailedPreview({
       <div className="px-3.5 pt-3 pb-1">
         {theme.layoutId === 'minimal' && (
           <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {['All', ...sampleCats].map((c, i) => (
+            {[{ name: 'All', slug: 'all', description: '', mediaUrl: '' }, ...displayCategories].map((c, i) => (
               <span
-                key={c}
+                key={c.slug}
                 className="shrink-0 text-[9px] px-2.5 py-1 rounded-full border border-black/15 font-medium"
                 style={
                   i === 0
@@ -280,23 +344,29 @@ function DetailedPreview({
                     : { backgroundColor: theme.surfaceColor }
                 }
               >
-                {c}
+                {c.name}
               </span>
             ))}
           </div>
         )}
 
         {theme.layoutId === 'boutique' && (
-          <div className="flex justify-center gap-3 pb-1">
-            {sampleCats.map((c) => (
-              <div key={c} className="flex flex-col items-center gap-1">
+          <div className="flex justify-center gap-3 pb-1 overflow-x-auto">
+            {displayCategories.slice(0, 4).map((c) => (
+              <div key={c.slug} className="flex flex-col items-center gap-1 shrink-0">
                 <div
-                  className="w-9 h-9 rounded-full border-2 flex items-center justify-center text-white text-[10px] font-bold"
-                  style={{ borderColor: theme.accentColor, backgroundColor: theme.primaryColor }}
+                  className="w-10 h-10 rounded-full border-2 flex items-center justify-center text-white text-[10px] font-bold overflow-hidden"
+                  style={{
+                    borderColor: theme.accentColor,
+                    backgroundColor: theme.primaryColor,
+                    backgroundImage: c.mediaUrl ? `url(${c.mediaUrl})` : undefined,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }}
                 >
-                  {c.charAt(0)}
+                  {!c.mediaUrl && c.name.charAt(0).toUpperCase()}
                 </div>
-                <span className="text-[8px] font-medium">{c}</span>
+                <span className="text-[8px] font-medium max-w-[54px] truncate">{c.name}</span>
               </div>
             ))}
           </div>
@@ -304,13 +374,19 @@ function DetailedPreview({
 
         {theme.layoutId === 'streetwear' && (
           <div className="grid grid-cols-2 gap-1.5">
-            {sampleCats.slice(0, 2).map((c) => (
+            {displayCategories.slice(0, 4).map((c) => (
               <div
-                key={c}
-                className="px-2.5 py-3 border-2 border-black text-white text-[10px] font-black uppercase"
-                style={{ backgroundColor: theme.darkBgColor }}
+                key={c.slug}
+                className="px-2.5 py-4 border-2 border-black text-white text-[10px] font-black uppercase relative overflow-hidden"
+                style={{
+                  backgroundColor: theme.darkBgColor,
+                  backgroundImage: c.mediaUrl ? `url(${c.mediaUrl})` : undefined,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
               >
-                {c} →
+                {c.mediaUrl && <span className="absolute inset-0 bg-black/45" />}
+                <span className="relative z-10">{c.name} →</span>
               </div>
             ))}
           </div>
@@ -318,32 +394,41 @@ function DetailedPreview({
 
         {theme.layoutId === 'luxury-dark' && (
           <div className="grid grid-cols-3 gap-1.5">
-            {sampleCats.slice(0, 2).map((c, i) => (
+            {displayCategories.slice(0, 2).map((c, i) => (
               <div
-                key={c}
-                className={`px-2.5 py-3 border border-white/15 text-white text-[9px] font-display font-bold ${
+                key={c.slug}
+                className={`px-2.5 py-4 border border-white/15 text-white text-[9px] font-display font-bold relative overflow-hidden ${
                   i === 0 ? 'col-span-2' : ''
                 }`}
-                style={{ backgroundColor: theme.surfaceColor }}
+                style={{
+                  backgroundColor: theme.surfaceColor,
+                  backgroundImage: c.mediaUrl ? `url(${c.mediaUrl})` : undefined,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
               >
-                {c}
+                {c.mediaUrl && <span className="absolute inset-0 bg-black/50" />}
+                <span className="relative z-10">{c.name}</span>
               </div>
             ))}
           </div>
         )}
 
         {theme.layoutId === 'editorial' && (
-          <div className="grid grid-cols-3 gap-1.5">
-            {sampleCats.map((c) => (
+          <div className={`grid gap-1.5 ${displayCategories.length >= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+            {displayCategories.slice(0, 4).map((c) => (
               <div
-                key={c}
-                className="px-2 py-3 text-white text-[9px] font-display font-bold flex items-end"
+                key={c.slug}
+                className="px-2 py-4 text-white text-[9px] font-display font-bold flex items-end relative overflow-hidden"
                 style={{
-                  background: `linear-gradient(145deg, ${theme.darkBgColor}, ${theme.primaryColor})`,
+                  background: c.mediaUrl
+                    ? `url(${c.mediaUrl}) center/cover`
+                    : `linear-gradient(145deg, ${theme.darkBgColor}, ${theme.primaryColor})`,
                   borderRadius: radiusPx,
                 }}
               >
-                {c}
+                {c.mediaUrl && <span className="absolute inset-0 bg-black/40" />}
+                <span className="relative z-10 truncate">{c.name}</span>
               </div>
             ))}
           </div>
@@ -375,9 +460,11 @@ function DetailedPreview({
               }}
             >
               <div
-                className="h-16 flex items-center justify-center text-[8px] text-white/75 font-medium relative"
+                className="h-24 flex items-center justify-center text-[8px] text-white/75 font-medium relative overflow-hidden"
                 style={{
-                  background: `linear-gradient(135deg, ${i % 2 === 0 ? theme.darkBgColor : theme.primaryColor} 0%, ${theme.accentColor}99 100%)`,
+                  background: p.imageUrl
+                    ? undefined
+                    : `linear-gradient(135deg, ${i % 2 === 0 ? theme.darkBgColor : theme.primaryColor} 0%, ${theme.accentColor}99 100%)`,
                   borderRadius:
                     theme.layoutId === 'streetwear'
                       ? '0px'
@@ -386,6 +473,12 @@ function DetailedPreview({
                       : radiusPx,
                 }}
               >
+                {p.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
+                ) : (
+                  <span>Product</span>
+                )}
                 <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-white/85 text-black flex items-center justify-center">
                   <Heart size={8} />
                 </span>
@@ -397,7 +490,6 @@ function DetailedPreview({
                     New
                   </span>
                 )}
-                Product
               </div>
 
               {theme.layoutId === 'streetwear' && (
@@ -410,10 +502,12 @@ function DetailedPreview({
               )}
 
               <div className={theme.layoutId === 'streetwear' || theme.layoutId === 'luxury-dark' ? 'p-2' : 'pt-2'}>
-                <div className="text-[7px] uppercase tracking-wider opacity-50">{sampleCats[i % sampleCats.length]}</div>
+                <div className="text-[7px] uppercase tracking-wider opacity-50 truncate">
+                  {p.categoryName || displayCategories[i % displayCategories.length]?.name || 'Shop'}
+                </div>
                 <div className="text-[10px] font-semibold truncate">{p.name}</div>
                 <div className="text-[9px] font-bold" style={{ color: theme.accentColor }}>
-                  {p.price}
+                  {formatPreviewPrice(p.priceKobo)}
                 </div>
 
                 {theme.layoutId === 'minimal' && (
@@ -487,11 +581,12 @@ function DetailedPreview({
           <span style={{ color: theme.accentColor }}>Obey Store</span>
         </div>
       </div>
+      </div>{/* end scrollable viewport */}
 
       {/* Streetwear mobile dock preview */}
       {theme.layoutId === 'streetwear' && isMobile && (
         <div
-          className="m-2 rounded-xl px-2 py-1.5 flex items-center justify-around text-white text-[8px] font-bold uppercase"
+          className="m-2 rounded-xl px-2 py-1.5 flex items-center justify-around text-white text-[8px] font-bold uppercase shrink-0"
           style={{ backgroundColor: theme.darkBgColor }}
         >
           <span className="flex flex-col items-center gap-0.5"><Home size={11} />Home</span>
@@ -509,9 +604,19 @@ function DetailedPreview({
 export default function ThemeCustomizerClient({
   initialTheme,
   storeName,
+  storeTagline = '',
+  storeLogoUrl = '',
+  heroSettings = {},
+  previewCategories = [],
+  previewProducts = [],
 }: {
   initialTheme: ThemeSettings
   storeName: string
+  storeTagline?: string
+  storeLogoUrl?: string
+  heroSettings?: PreviewHeroSettings
+  previewCategories?: PreviewCategory[]
+  previewProducts?: PreviewProduct[]
 }) {
   const [theme, setTheme] = useState<ThemeSettings>(initialTheme)
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop')
@@ -620,7 +725,16 @@ export default function ThemeCustomizerClient({
           </div>
         </div>
 
-        <DetailedPreview theme={theme} storeName={storeName} mode={previewMode} />
+        <DetailedPreview
+          theme={theme}
+          storeName={storeName}
+          storeTagline={storeTagline}
+          storeLogoUrl={storeLogoUrl}
+          heroSettings={heroSettings}
+          categories={previewCategories}
+          products={previewProducts}
+          mode={previewMode}
+        />
       </section>
 
       {/* Layout & Style Templates */}
@@ -810,7 +924,16 @@ export default function ThemeCustomizerClient({
                 <X size={16} />
               </button>
             </div>
-            <DetailedPreview theme={theme} storeName={storeName} mode="mobile" />
+            <DetailedPreview
+              theme={theme}
+              storeName={storeName}
+              storeTagline={storeTagline}
+              storeLogoUrl={storeLogoUrl}
+              heroSettings={heroSettings}
+              categories={previewCategories}
+              products={previewProducts}
+              mode="mobile"
+            />
           </div>
         </div>
       )}
