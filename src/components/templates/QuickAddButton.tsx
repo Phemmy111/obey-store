@@ -24,7 +24,6 @@ export function QuickAddButton({
       product.product_images?.[0]?.url ||
       ''
     addItem({
-      id: product.id,
       name: product.name,
       price: product.price_kobo,
       image: img,
