@@ -46,6 +46,7 @@ export interface HeaderProps {
   logoUrl?: string | null
   primaryColor?: string
   categories?: HeaderCategory[]
+  basePath?: string
 }
 
 import { useRouter } from 'next/navigation'
@@ -55,6 +56,7 @@ export default function Header({
   logoUrl = null,
   primaryColor = '#E85D75',
   categories = [],
+  basePath = '',
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -62,10 +64,11 @@ export default function Header({
   const [searchQuery, setSearchQuery] = useState('')
   const router = useRouter()
 
+  const homeHref = basePath || '/'
   const navLinks = [
-    { href: '/shop', label: 'Shop All' },
+    { href: `${basePath}/shop`, label: 'Shop All' },
     ...categories.slice(0, 5).map((cat) => ({
-      href: `/shop/category/${cat.slug}`,
+      href: `${basePath}/shop/category/${cat.slug}`,
       label: cat.name,
     })),
   ]
@@ -88,7 +91,7 @@ export default function Header({
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between gap-6">
 
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 flex-shrink-0">
+        <Link href={homeHref} className="flex items-center gap-3 flex-shrink-0">
           {logoUrl ? (
             <div className="relative w-10 h-10 flex-shrink-0 rounded-full overflow-hidden border border-[#D4AF37]/40">
               <Image

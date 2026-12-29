@@ -14,6 +14,14 @@ export async function getCurrentStorefront(): Promise<Store | null> {
 }
 
 /**
+ * Returns the URL prefix for the active storefront (`""` on subdomains, `"/store/<slug>"` on path-based Vercel URLs).
+ */
+export async function getCurrentStoreBasePath(): Promise<string> {
+  const headerStore = await headers()
+  return headerStore.get('x-store-base-path') || ''
+}
+
+/**
  * Returns the currently signed-in owner's store for `/admin` dashboard pages and actions.
  * Returns `null` if unauthenticated or if the user hasn't completed `/onboarding`.
  */

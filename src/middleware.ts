@@ -33,6 +33,7 @@ export default clerkMiddleware(async (auth, req) => {
   if (subdomain && !pathname.startsWith('/api')) {
     const requestHeaders = new Headers(req.headers)
     requestHeaders.set('x-store-slug', subdomain)
+    requestHeaders.set('x-store-base-path', '')
     return NextResponse.next({
       request: {
         headers: requestHeaders,
@@ -46,6 +47,7 @@ export default clerkMiddleware(async (auth, req) => {
     const [, slug, rest = ''] = storePathMatch
     const requestHeaders = new Headers(req.headers)
     requestHeaders.set('x-store-slug', slug.toLowerCase())
+    requestHeaders.set('x-store-base-path', `/store/${slug.toLowerCase()}`)
     const rewriteUrl = req.nextUrl.clone()
     rewriteUrl.pathname = rest || '/'
     return NextResponse.rewrite(rewriteUrl, {

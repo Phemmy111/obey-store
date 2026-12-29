@@ -33,7 +33,11 @@ export default async function StorefrontLayout({
   }
 
   const { getCategories } = await import('@/lib/supabase/storefront')
-  const categories = await getCategories().catch(() => [])
+  const { getCurrentStoreBasePath } = await import('@/lib/current-store')
+  const [categories, basePath] = await Promise.all([
+    getCategories().catch(() => []),
+    getCurrentStoreBasePath(),
+  ])
   const navCategories = categories.map((c: any) => ({ name: c.name, slug: c.slug }))
 
   return (
@@ -50,6 +54,7 @@ export default async function StorefrontLayout({
         logoUrl={store.logo_url}
         primaryColor={store.primary_color || '#E85D75'}
         categories={navCategories}
+        basePath={basePath}
       />
       <main className="flex-1">{children}</main>
       <Footer categories={navCategories} />
