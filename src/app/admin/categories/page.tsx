@@ -3,13 +3,21 @@ import CategoryManagerClient from '@/components/admin/CategoryManagerClient'
 import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 
+import { getCurrentAdminStore } from '@/lib/current-store'
+
 export default async function AdminCategoriesPage() {
   const { userId } = await auth()
   if (!userId) redirect('/sign-in')
 
+  const store = await getCurrentAdminStore()
+  if (!store) redirect('/onboarding')
+
   let categories: any[] = []
   try {
-    categories = await query('SELECT * FROM categories ORDER BY created_at DESC')
+    categories = await query(
+      'SELECT * FROM categories WHERE store_id = $1 ORDER BY created_at DESC',
+      [store.id]
+    )
   } catch (error) {
     console.error('Error fetching categories:', error)
   }
