@@ -1,6 +1,7 @@
 import { query } from '@/lib/db'
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
+import { getCurrentAdminStore } from '@/lib/current-store'
 import DiscountsManagerClient from './DiscountsManagerClient'
 
 export const dynamic = 'force-dynamic'
@@ -9,7 +10,13 @@ export default async function AdminDiscountsPage() {
   const { userId } = await auth()
   if (!userId) redirect('/sign-in')
 
-  const codes = await query('SELECT * FROM discount_codes ORDER BY created_at DESC')
+  const store = await getCurrentAdminStore()
+  if (!store) redirect('/onboarding')
+
+  const codes = await query(
+    'SELECT * FROM discount_codes WHERE store_id = $1 ORDER BY created_at DESC',
+    [store.id]
+  )
 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto">
