@@ -1,6 +1,8 @@
 import { getProducts, getCategories, getSliderConfig } from '@/lib/supabase/storefront'
+import { getCurrentStoreBasePath } from '@/lib/current-store'
 import { Reveal } from '@/components/ui/Reveal'
 import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import HeroSlider from '@/components/hero/HeroSlider'
 import { ProductCardActions } from '@/components/product/ProductCardActions'
@@ -12,10 +14,11 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const { slug } = await params
   const { q } = await searchParams
   
-  const [products, categories, sliderConfig] = await Promise.all([
+  const [products, categories, sliderConfig, basePath] = await Promise.all([
     getProducts(slug, q),
     getCategories(),
-    getSliderConfig(`/shop/category/${slug}`)
+    getSliderConfig(`/shop/category/${slug}`),
+    getCurrentStoreBasePath(),
   ])
 
   const activeCategory = categories.find((c: any) => c.slug === slug)
@@ -27,11 +30,11 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   }
 
   return (
-    <div style={{ backgroundColor: '#F5F4F0', minHeight: '100vh', paddingBottom: '100px' }}>
+    <div style={{ backgroundColor: 'var(--color-store-bg, #F5F4F0)', minHeight: '100vh', paddingBottom: '100px' }}>
       <style>{`
-        .cat-pill { padding: 0.5rem 1.25rem; background-color: transparent; border: 1px solid rgba(13,13,13,0.2); color: #0D0D0D; font-size: 0.75rem; font-weight: 600; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; transition: border-color 0.2s; }
-        .cat-pill:hover { border-color: #0D0D0D; }
-        .cat-pill.active { background-color: #0D0D0D; color: #fff; border-color: #0D0D0D; }
+        .cat-pill { padding: 0.5rem 1.25rem; background-color: transparent; border: 1px solid rgba(13,13,13,0.2); color: var(--color-store-text, #0D0D0D); font-size: 0.75rem; font-weight: 600; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; transition: border-color 0.2s; }
+        .cat-pill:hover { border-color: var(--color-store-text, #0D0D0D); }
+        .cat-pill.active { background-color: var(--color-store-dark, #0D0D0D); color: #fff; border-color: var(--color-store-dark, #0D0D0D); }
       `}</style>
       
       {sliderConfig && sliderConfig.media && sliderConfig.media.length > 0 && (
@@ -48,13 +51,26 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       {/* Header */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 mb-12" style={{ paddingTop: (sliderConfig && sliderConfig.media?.length) ? '4rem' : '100px' }} id="products">
         <Reveal>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid rgba(13,13,13,0.1)', paddingBottom: '2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderBottom: '1px solid rgba(13,13,13,0.1)', paddingBottom: '2rem' }}>
             <div>
-              <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: '#B8882C', marginBottom: '0.75rem' }}>Collection</p>
-              <h1 className="font-display font-bold" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', color: '#0D0D0D', lineHeight: 1.15 }}>
+              <Link
+                href={basePath || '/'}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest mb-4 opacity-70 hover:opacity-100 transition-opacity"
+                style={{ color: 'var(--color-store-text, #0D0D0D)' }}
+              >
+                <ArrowLeft size={14} /> Home
+              </Link>
+              <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'var(--color-store-accent, #B8882C)', marginBottom: '0.75rem' }}>Collection</p>
+              <h1 className="font-display font-bold" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', color: 'var(--color-store-text, #0D0D0D)', lineHeight: 1.15 }}>
                 {activeCategory?.name || slug}
               </h1>
             </div>
+            <Link
+              href={basePath || '/'}
+              className="cat-pill inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft size={13} /> Back to Home
+            </Link>
           </div>
         </Reveal>
 
@@ -62,7 +78,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         <Reveal delay={0.1}>
           <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
             <Link 
-              href="/shop"
+              href={`${basePath}/shop`}
               className="cat-pill"
             >
               All
@@ -70,7 +86,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
             {categories.map((cat: any) => (
               <Link 
                 key={cat.id} 
-                href={`/shop/category/${cat.slug}`}
+                href={`${basePath}/shop/category/${cat.slug}`}
                 className={`cat-pill ${cat.slug === slug ? 'active' : ''}`}
               >
                 {cat.name}
@@ -93,7 +109,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
             {products.map((product: any, i: number) => (
               <Reveal key={product.id} delay={0.1 + (i % 4) * 0.1}>
                 <Link 
-                  href={`/shop/${product.slug}`}
+                  href={`${basePath}/shop/${product.slug}`}
                   style={{ display: 'block' }}
                   className="group"
                 >
