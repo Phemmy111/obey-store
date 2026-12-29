@@ -5,7 +5,17 @@ import Link from 'next/link'
 import { Menu, X } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 
-export default function AdminMobileNav({ email }: { email: string }) {
+export default function AdminMobileNav({
+  email,
+  storeName,
+  liveStoreUrl,
+  storeDomain,
+}: {
+  email: string
+  storeName: string
+  liveStoreUrl: string
+  storeDomain: string
+}) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
 
@@ -40,7 +50,7 @@ export default function AdminMobileNav({ email }: { email: string }) {
             <div className="px-6 py-5 border-b border-white/10 shrink-0">
               <Link href="/admin" onClick={() => setIsOpen(false)}>
                 <span className="font-display text-lg font-bold text-[#B8882C]">
-                  Bhetty Admin
+                  {storeName}
                 </span>
               </Link>
               <p className="text-xs text-white/40 mt-0.5 truncate">{email}</p>
@@ -60,12 +70,20 @@ export default function AdminMobileNav({ email }: { email: string }) {
                 )
               })}
             </nav>
-            <div className="px-6 py-4 border-t border-white/10 shrink-0">
+            <div className="px-6 py-4 border-t border-white/10 shrink-0 space-y-2">
+              <a
+                href={liveStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-xs text-[#B8882C] hover:underline truncate"
+              >
+                ↗ {storeDomain}
+              </a>
               <Link
                 href="/"
-                className="text-xs text-white/40 hover:text-white/70 transition-colors"
+                className="block text-xs text-white/40 hover:text-white/70 transition-colors"
               >
-                ← Back to Store
+                ← Obey Store Home
               </Link>
             </div>
           </aside>

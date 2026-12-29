@@ -70,7 +70,7 @@ export function BankDetailsClient({ initialDetails }: { initialDetails: BankDeta
               type="text"
               value={form.accountName}
               onChange={(e) => handleChange('accountName', e.target.value)}
-              placeholder="Bhetty Collection"
+              placeholder="Your Business Name"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>

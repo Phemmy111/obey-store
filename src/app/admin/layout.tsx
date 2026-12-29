@@ -88,7 +88,12 @@ export default async function AdminLayout({
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         <header className="bg-white border-b border-[var(--color-border)] px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
-            <AdminMobileNav email={email} />
+            <AdminMobileNav
+              email={email}
+              storeName={store.name}
+              liveStoreUrl={liveStoreUrl}
+              storeDomain={`${store.slug}.${ROOT_DOMAIN}`}
+            />
             <span className="text-sm text-[var(--color-muted)] font-medium">Admin Dashboard</span>
           </div>
         </header>
