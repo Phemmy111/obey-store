@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/* ── Brand Design Tokens ─────────────────────────────────────────────────── */
+@theme inline {
+  --color-background:   #FAF8F5;
+  --color-surface:      #FFFFFF;
+  --color-foreground:   #1A1F26;
+  --color-dark:         #1A1F26;
+  --color-muted:        #6B7280;
+  --color-border:       #E5E0D8;
+  --color-accent:       #E85D75;
+  --color-accent-light: #F28497;
+  --color-accent-dark:  #C9415A;
+  --color-gold:         #D4AF37;
+  --color-gold-light:   #E5C76B;
+  --color-gold-dark:    #C9A227;
+  --color-gold-pale:    #F7EFD2;
+  --font-display: var(--font-playfair), 'Georgia', serif;
+  --font-sans:    var(--font-dm-sans), system-ui, sans-serif;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: #FAF8F5;
+  color: #1A1F26;
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Gold shimmer (logo entrance) ───────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.gold-shimmer {
+  background: linear-gradient(90deg, #C9A227 0%, #D4AF37 35%, #F7EFD2 50%, #D4AF37 65%, #C9A227 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 2.8s linear 1 forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ── Focus ───────────────────────────────────────────────────────────────── */
+:focus-visible { outline: 2px solid #E85D75; outline-offset: 3px; }
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1      !important;
+    transition-duration:       0.3s   !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HERO CTA BUTTONS
+   Primary  = coral/rose pink fill, white text
+   Outline  = warm gold border, gold text
+   Both get a left-sweep fill on hover and a visible focus ring.
+   ══════════════════════════════════════════════════════════════════════════ */
+.hero-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.75rem;
+  background-color: #E85D75;
+  color: #FFFFFF;
+  border: 2px solid #E85D75;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+.hero-btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: #C9415A;
+  transform: translateX(-100%);
+  transition: transform 0.35s ease;
+  z-index: 0;
+}
+.hero-btn-primary:hover::before { transform: translateX(0); }
+.hero-btn-primary > *           { position: relative; z-index: 1; }
+.hero-btn-primary:focus-visible { outline: 2px solid #F7EFD2; outline-offset: 3px; }
+
+.hero-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.75rem;
+  background-color: transparent;
+  color: #D4AF37;
+  border: 2px solid #D4AF37;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.35s ease;
+}
+.hero-btn-outline::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: #D4AF37;
+  transform: translateX(-100%);
+  transition: transform 0.35s ease;
+  z-index: 0;
+}
+.hero-btn-outline:hover::before { transform: translateX(0); }
+.hero-btn-outline:hover          { color: #1A1F26; }
+.hero-btn-outline > *            { position: relative; z-index: 1; }
+.hero-btn-outline:focus-visible  { outline: 2px solid #D4AF37; outline-offset: 3px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HERO ANIMATION KEYFRAMES
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Headline line-by-line mask reveal: text rises from overflow-hidden container */
+@keyframes maskUp {
+  from { transform: translateY(106%); }
+  to   { transform: translateY(0);    }
+}
+
+/* Eyebrow / subtext / button entrance: opacity + tiny blur + y nudge */
+@keyframes blurFadeIn {
+  from { opacity: 0; filter: blur(8px); transform: translateY(12px); }
+  to   { opacity: 1; filter: blur(0);   transform: translateY(0);    }
+}
+
+/* Gold highlight: one diagonal light streak sweeps across the word */
+@keyframes shimmerStreak {
+  0%   { background-position: 220% center; }
+  100% { background-position: -220% center; }
+}
+
+/* Sparkle glints: scale 0→1→0 with 45° rotation, once */
+@keyframes sparkleGlint {
+  0%, 100% { transform: scale(0) rotate(0deg);  opacity: 0; }
+  50%       { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+
+/* Rotating-word slot machine: drops in from below */
+@keyframes slotIn {
+  from { transform: translateY(110%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* Scroll-cue: gold bar drops through a contained track, loops */
+@keyframes scrollDrop {
+  0%   { transform: translateY(-100%); opacity: 0;   }
+  15%  {                                opacity: 1;   }
+  85%  {                                opacity: 1;   }
+  100% { transform: translateY(200%);  opacity: 0;   }
+}
+
+/* Ken Burns: slow zoom across slide duration */
+@keyframes kenBurns {
+  from { transform: scale(1);    }
+  to   { transform: scale(1.08); }
+}
+
+/* ── Sparkle glint helper ────────────────────────────────────────────────── */
+.hero-sparkle {
+  position: absolute;
+  font-size: 0.45rem;
+  color: #D4A84B;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  animation: sparkleGlint 0.6s ease both;
+}

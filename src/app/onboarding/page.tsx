@@ -1,0 +1,165 @@
+'use client'
+
+import { useActionState, useState } from 'react'
+import { createStoreAction, type OnboardingState } from './actions'
+
+const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
+
+const initialState: OnboardingState = {}
+
+function toSlug(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+}
+
+export default function OnboardingPage() {
+  const [state, formAction, isPending] = useActionState(
+    createStoreAction,
+    initialState
+  )
+  const [name, setName] = useState('')
+  const [slug, setSlug] = useState('')
+  const [slugTouched, setSlugTouched] = useState(false)
+
+  const handleNameChange = (value: string) => {
+    setName(value)
+    if (!slugTouched) {
+      setSlug(toSlug(value))
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-lg bg-white border border-neutral-200 rounded-2xl p-8 shadow-sm">
+        <div className="mb-8">
+          <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
+            Obey Store
+          </p>
+          <h1 className="mt-2 text-2xl font-bold text-neutral-900">
+            Launch your business website
+          </h1>
+          <p className="mt-1 text-sm text-neutral-600">
+            Enter your business details below. No coding required — your storefront
+            will be ready on your own subdomain.
+          </p>
+        </div>
+
+        <form action={formAction} className="space-y-5">
+          <div>
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-neutral-800 mb-1"
+            >
+              Business name
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              placeholder="e.g. Bhetthy Collection"
+              className="w-full rounded-lg border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-neutral-900 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="slug"
+              className="block text-sm font-medium text-neutral-800 mb-1"
+            >
+              Store subdomain
+            </label>
+            <div className="flex rounded-lg border border-neutral-300 overflow-hidden focus-within:border-neutral-900">
+              <input
+                id="slug"
+                name="slug"
+                type="text"
+                required
+                value={slug}
+                onChange={(e) => {
+                  setSlugTouched(true)
+                  setSlug(toSlug(e.target.value))
+                }}
+                placeholder="bhetthy"
+                className="flex-1 px-3.5 py-2.5 text-sm focus:outline-none"
+              />
+              <span className="bg-neutral-100 border-l border-neutral-300 px-3 py-2.5 text-sm text-neutral-600">
+                .{ROOT_DOMAIN}
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="tagline"
+              className="block text-sm font-medium text-neutral-800 mb-1"
+            >
+              Short tagline <span className="text-neutral-400">(optional)</span>
+            </label>
+            <input
+              id="tagline"
+              name="tagline"
+              type="text"
+              placeholder="Quality fashion & accessories delivered fast"
+              className="w-full rounded-lg border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-neutral-900 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="whatsappNumber"
+                className="block text-sm font-medium text-neutral-800 mb-1"
+              >
+                WhatsApp number
+              </label>
+              <input
+                id="whatsappNumber"
+                name="whatsappNumber"
+                type="tel"
+                placeholder="+234 801 234 5678"
+                className="w-full rounded-lg border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-neutral-900 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="primaryColor"
+                className="block text-sm font-medium text-neutral-800 mb-1"
+              >
+                Brand color
+              </label>
+              <input
+                id="primaryColor"
+                name="primaryColor"
+                type="color"
+                defaultValue="#111827"
+                className="w-full h-[42px] rounded-lg border border-neutral-300 px-1 py-1 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          {state?.error && (
+            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
+              {state.error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="w-full rounded-lg bg-neutral-900 text-white py-2.5 text-sm font-medium hover:bg-neutral-800 disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            {isPending ? 'Creating your store...' : 'Create my Obey Store'}
+          </button>
+        </form>
+      </div>
+    </main>
+  )
+}
