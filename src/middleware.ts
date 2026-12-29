@@ -1,7 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 
-const isProtectedRoute = createRouteMatcher(['/admin(.*)', '/onboarding(.*)'])
+const isProtectedRoute = createRouteMatcher(['/admin(.*)', '/onboarding(.*)', '/super-admin(.*)'])
 
 const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
 
