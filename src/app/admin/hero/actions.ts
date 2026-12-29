@@ -3,9 +3,21 @@
 import { revalidatePath } from 'next/cache'
 import { query } from '@/lib/db'
 import { getCurrentAdminStore } from '@/lib/current-store'
-import type { HeroAnimationStyle, HeroSettings } from '@/lib/site-settings'
+import type { HeroAnimationStyle, HeroSettings, HeroSlideItem } from '@/lib/site-settings'
 
 const ALLOWED_ANIMATIONS: HeroAnimationStyle[] = ['mask', 'fade', 'slide', 'zoom']
+
+function sanitizeSlide(s: Partial<HeroSlideItem>): HeroSlideItem {
+  return {
+    eyebrow: (s.eyebrow ?? '').trim().slice(0, 80),
+    headline: (s.headline ?? '').trim().slice(0, 200),
+    subtext: (s.subtext ?? '').trim().slice(0, 400),
+    ctaLabel: (s.ctaLabel ?? 'Shop Now').trim().slice(0, 60),
+    ctaHref: (s.ctaHref ?? '/shop').trim().slice(0, 160),
+    cta2Label: (s.cta2Label ?? '').trim().slice(0, 60),
+    cta2Href: (s.cta2Href ?? '').trim().slice(0, 160),
+  }
+}
 
 export async function saveHeroSettings(input: Partial<HeroSettings>) {
   const store = await getCurrentAdminStore()
@@ -19,20 +31,22 @@ export async function saveHeroSettings(input: Partial<HeroSettings>) {
     ? (input.animationStyle as HeroAnimationStyle)
     : 'mask'
 
+  const rawSlides =
+    Array.isArray(input.slides) && input.slides.length > 0
+      ? input.slides.slice(0, 6).map(sanitizeSlide)
+      : [sanitizeSlide(input)]
+
+  const first = rawSlides[0]
+
   const payload: HeroSettings = {
-    eyebrow: (input.eyebrow ?? '').trim().slice(0, 80),
-    headline: (input.headline ?? '').trim().slice(0, 200),
-    subtext: (input.subtext ?? '').trim().slice(0, 400),
-    ctaLabel: (input.ctaLabel ?? 'Shop Now').trim().slice(0, 60),
-    ctaHref: (input.ctaHref ?? '/shop').trim().slice(0, 160),
-    cta2Label: (input.cta2Label ?? '').trim().slice(0, 60),
-    cta2Href: (input.cta2Href ?? '').trim().slice(0, 160),
+    ...first,
     animationStyle,
+    slides: rawSlides,
   }
 
   try {
-    const existing = await query<{ id: string }>(
-      `SELECT id FROM settings WHERE key = 'hero_settings' AND store_id = $1 LIMIT 1`,
+    const existing = await query<{ key: string }>(
+      `SELECT key FROM settings WHERE key = 'hero_settings' AND store_id = $1 LIMIT 1`,
       [store.id]
     )
     if (existing.length > 0) {

@@ -19,8 +19,8 @@ export async function saveFooterSettings(input: Partial<FooterSettings>) {
   }
 
   try {
-    const existing = await query<{ id: string }>(
-      `SELECT id FROM settings WHERE key = 'footer_settings' AND store_id = $1 LIMIT 1`,
+    const existing = await query<{ key: string }>(
+      `SELECT key FROM settings WHERE key = 'footer_settings' AND store_id = $1 LIMIT 1`,
       [store.id]
     )
     if (existing.length > 0) {

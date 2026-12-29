@@ -50,41 +50,55 @@ export interface HeroSettingsProp {
   cta2Label?: string
   cta2Href?: string
   animationStyle?: 'mask' | 'fade' | 'slide' | 'zoom'
+  slides?: Array<{
+    eyebrow?: string
+    headline?: string
+    subtext?: string
+    ctaLabel?: string
+    ctaHref?: string
+    cta2Label?: string
+    cta2Href?: string
+  }>
 }
+
+const SLIDE_GRADIENTS = [
+  'radial-gradient(ellipse at 75% 50%, #2D1A22 0%, #1A1F26 65%)',
+  'radial-gradient(ellipse at 25% 55%, #261D14 0%, #1A1F26 65%)',
+  'radial-gradient(ellipse at 55% 25%, #2B1720 0%, #1A1F26 65%)',
+]
 
 function buildDefaultSlides(store?: HeroStoreInfo, heroSettings?: HeroSettingsProp) {
   const storeName = store?.name || 'Welcome'
-  const storeTagline =
-    heroSettings?.subtext?.trim() ||
+  const fallbackSub =
     store?.tagline?.trim() ||
     `Discover quality products curated by ${storeName}. Fast delivery and friendly support.`
-  const eyebrow = heroSettings?.eyebrow?.trim() || storeName
-  const customHeadline = heroSettings?.headline?.trim()
-  const lines = customHeadline
-    ? customHeadline.split('\n').filter(Boolean)
-    : [`Welcome to`, `*${storeName}*.`]
 
-  const cta = {
-    label: heroSettings?.ctaLabel?.trim() || 'Shop the Collection',
-    href: heroSettings?.ctaHref?.trim() || '/shop',
-  }
-  const cta2 =
-    heroSettings?.cta2Label?.trim() && heroSettings?.cta2Href?.trim()
-      ? { label: heroSettings.cta2Label.trim(), href: heroSettings.cta2Href.trim() }
-      : undefined
+  const rawList =
+    Array.isArray(heroSettings?.slides) && heroSettings.slides.length > 0
+      ? heroSettings.slides
+      : [heroSettings ?? {}]
 
-  return [
-    {
-      bg: 'radial-gradient(ellipse at 75% 50%, #2D1A22 0%, #1A1F26 65%)',
-      eyebrow,
-      lines,
-      sub: storeTagline,
-      cta,
-      cta2,
-      accentX: '68%',
-      accentY: '40%',
-    },
-  ]
+  return rawList.map((s, idx) => {
+    const customHeadline = s.headline?.trim()
+    return {
+      bg: SLIDE_GRADIENTS[idx % SLIDE_GRADIENTS.length],
+      eyebrow: s.eyebrow?.trim() || storeName,
+      lines: customHeadline
+        ? customHeadline.split('\n').filter(Boolean)
+        : [`Welcome to`, `*${storeName}*.`],
+      sub: s.subtext?.trim() || fallbackSub,
+      cta: {
+        label: s.ctaLabel?.trim() || 'Shop the Collection',
+        href: s.ctaHref?.trim() || '/shop',
+      },
+      cta2:
+        s.cta2Label?.trim() && s.cta2Href?.trim()
+          ? { label: s.cta2Label.trim(), href: s.cta2Href.trim() }
+          : undefined,
+      accentX: idx % 2 === 0 ? '68%' : '28%',
+      accentY: idx % 2 === 0 ? '40%' : '58%',
+    }
+  })
 }
 
 // Category page gradient fallbacks

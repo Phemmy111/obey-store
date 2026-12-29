@@ -126,6 +126,16 @@ export async function getBankDetails(storeId?: string): Promise<BankDetails> {
 
 export type HeroAnimationStyle = 'mask' | 'fade' | 'slide' | 'zoom'
 
+export interface HeroSlideItem {
+  eyebrow: string
+  headline: string
+  subtext: string
+  ctaLabel: string
+  ctaHref: string
+  cta2Label: string
+  cta2Href: string
+}
+
 export interface HeroSettings {
   eyebrow: string
   headline: string
@@ -135,6 +145,7 @@ export interface HeroSettings {
   cta2Label: string
   cta2Href: string
   animationStyle: HeroAnimationStyle
+  slides?: HeroSlideItem[]
 }
 
 export const DEFAULT_HERO_SETTINGS: HeroSettings = {
@@ -146,6 +157,7 @@ export const DEFAULT_HERO_SETTINGS: HeroSettings = {
   cta2Label: '',
   cta2Href: '',
   animationStyle: 'mask',
+  slides: [],
 }
 
 export async function getHeroSettings(storeId?: string): Promise<HeroSettings> {
@@ -159,11 +171,27 @@ export async function getHeroSettings(storeId?: string): Promise<HeroSettings> {
           `SELECT value FROM settings WHERE key = 'hero_settings' LIMIT 1`
         )
     if (row?.value && typeof row.value === 'object') {
+      const val = row.value as Partial<HeroSettings>
+      const strFields = Object.fromEntries(
+        Object.entries(val).filter(([, v]) => typeof v === 'string')
+      )
+      const slides = Array.isArray(val.slides)
+        ? val.slides
+            .filter((s) => s && typeof s === 'object')
+            .map((s) => ({
+              eyebrow: typeof s.eyebrow === 'string' ? s.eyebrow : '',
+              headline: typeof s.headline === 'string' ? s.headline : '',
+              subtext: typeof s.subtext === 'string' ? s.subtext : '',
+              ctaLabel: typeof s.ctaLabel === 'string' ? s.ctaLabel : 'Shop Now',
+              ctaHref: typeof s.ctaHref === 'string' ? s.ctaHref : '/shop',
+              cta2Label: typeof s.cta2Label === 'string' ? s.cta2Label : '',
+              cta2Href: typeof s.cta2Href === 'string' ? s.cta2Href : '',
+            }))
+        : []
       return {
         ...DEFAULT_HERO_SETTINGS,
-        ...Object.fromEntries(
-          Object.entries(row.value).filter(([, v]) => typeof v === 'string')
-        ),
+        ...strFields,
+        slides,
       }
     }
     return DEFAULT_HERO_SETTINGS

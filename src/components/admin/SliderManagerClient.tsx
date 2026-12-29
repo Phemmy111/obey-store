@@ -17,10 +17,6 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
   const targetOptions = [
     { value: '/', label: 'Homepage Background Slider (/)' },
     { value: '/shop', label: 'Shop All Background Slider (/shop)' },
-    { value: 'home-cat-male-wears', label: 'Homepage Card: Male Wears' },
-    { value: 'home-cat-female-wears', label: 'Homepage Card: Female Wears' },
-    { value: 'home-cat-shoes', label: 'Homepage Card: Shoes' },
-    { value: 'home-cat-bags', label: 'Homepage Card: Bags & Accessories' },
     ...categories.map(c => ({ value: `/shop/category/${c.slug}`, label: `Category: ${c.name} (/shop/category/${c.slug})` }))
   ]
 
@@ -32,7 +28,7 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
         for (const file of selectedFiles) {
           const formData = new FormData()
           formData.append('file', file)
-          formData.append('folder', 'bhetthy-collection/sliders')
+          formData.append('folder', 'obey-store/sliders')
           const res = await fetch('/api/upload', { method: 'POST', body: formData })
           const data = await res.json()
           if (!res.ok || !data.url) {
