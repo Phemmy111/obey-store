@@ -12,7 +12,7 @@ export default function ObeyStoreLanding() {
             href="/"
             className="font-display text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
           >
-            Obey <span className="text-[#B88A2E]">Store</span>
+            Obey <span className="gold-shimmer">Store</span>
           </Link>
 
           <nav className="flex items-center gap-1.5 sm:gap-3 shrink-0">
@@ -36,7 +36,7 @@ export default function ObeyStoreLanding() {
             </Link>
             <Link
               href="/sign-up"
-              className="text-xs sm:text-sm font-medium bg-[#141414] text-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-neutral-800 transition-colors whitespace-nowrap"
+              className="text-xs sm:text-sm font-medium bg-[#141414] text-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-neutral-800 hover:shadow-md active:scale-[0.98] transition-all whitespace-nowrap"
             >
               Get Started
             </Link>
@@ -44,47 +44,70 @@ export default function ObeyStoreLanding() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 sm:pt-24 pb-12 sm:pb-20 text-center">
-        <div className="inline-flex items-center gap-2.5 mb-6 sm:mb-8">
-          <span className="h-px w-6 sm:w-8 bg-[#B88A2E]/60" />
-          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#8F6A1B]">
-            No-Code Business Storefronts
-          </span>
-          <span className="h-px w-6 sm:w-8 bg-[#B88A2E]/60" />
-        </div>
+      {/* Hero with subtle architectural dot-grid */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#d4c9b4_1px,transparent_1px)] [background-size:24px_24px] opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
+        />
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-14 sm:pt-24 pb-12 sm:pb-20 text-center">
+          <div className="inline-flex items-center gap-2.5 mb-6 sm:mb-8 animate-[slideUp_0.5s_ease-out_both]">
+            <span className="h-px w-6 sm:w-8 bg-[#B88A2E]/60" />
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#8F6A1B]">
+              No-Code Business Storefronts
+            </span>
+            <span className="h-px w-6 sm:w-8 bg-[#B88A2E]/60" />
+          </div>
 
-        <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-[#141414] leading-[1.08] max-w-4xl mx-auto">
-          Your business deserves a{' '}
-          <span className="italic font-normal text-[#8F6A1B]">timeless</span>{' '}
-          online store.
-        </h1>
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-[#141414] leading-[1.08] max-w-4xl mx-auto animate-[slideUp_0.65s_ease-out_0.08s_both]">
+            Your business deserves a{' '}
+            <span className="relative inline-block italic font-normal text-[#8F6A1B]">
+              timeless
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 220 14"
+                fill="none"
+                className="absolute -bottom-1 left-0 w-full h-3 text-[#C89B3C]/70"
+              >
+                <path
+                  d="M2 10C48 3 130 1 218 8"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>{' '}
+            online store.
+          </h1>
 
-        <p className="mt-5 sm:mt-6 text-sm sm:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed px-1">
-          Sign up, add your brand details and products, and launch a clean,
-          mobile-ready storefront on your own subdomain — zero coding required.
-        </p>
+          <p className="mt-6 text-sm sm:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed px-1 animate-[slideUp_0.75s_ease-out_0.16s_both]">
+            Sign up, add your brand details and products, and launch a clean,
+            mobile-ready storefront on your own subdomain — zero coding required.
+          </p>
 
-        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
-          <Link
-            href="/sign-up"
-            className="px-8 py-3.5 rounded-full bg-[#141414] text-white text-sm font-semibold hover:bg-neutral-800 transition-colors shadow-sm text-center"
-          >
-            Start Building Free
-          </Link>
-          <a
-            href="#how-it-works"
-            className="px-8 py-3.5 rounded-full border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold hover:border-neutral-900 transition-colors text-center"
-          >
-            See How It Works
-          </a>
-        </div>
+          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto animate-[slideUp_0.8s_ease-out_0.24s_both]">
+            <Link
+              href="/sign-up"
+              className="group px-8 py-3.5 rounded-full bg-[#141414] text-white text-sm font-semibold hover:bg-neutral-800 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 transition-all text-center inline-flex items-center justify-center gap-2"
+            >
+              <span>Start Building Free</span>
+              <span className="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+            </Link>
+            <a
+              href="#how-it-works"
+              className="px-8 py-3.5 rounded-full border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold hover:border-neutral-900 hover:-translate-y-0.5 transition-all text-center"
+            >
+              See How It Works
+            </a>
+          </div>
 
-        <div className="mt-8 sm:mt-10 inline-flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-500">
-          <span>Your store URL:</span>
-          <span className="font-mono text-[11px] sm:text-xs text-neutral-800 bg-white border border-neutral-200 rounded-full px-3.5 py-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] break-all">
-            yourbusiness.{ROOT_DOMAIN}
-          </span>
+          <div className="mt-8 sm:mt-10 inline-flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-500 animate-[slideUp_0.85s_ease-out_0.32s_both]">
+            <span>Your store URL:</span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] sm:text-xs text-neutral-800 bg-white border border-neutral-200 rounded-full px-3.5 py-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] break-all">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              yourbusiness.{ROOT_DOMAIN}
+            </span>
+          </div>
         </div>
       </section>
 
