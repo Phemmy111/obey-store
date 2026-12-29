@@ -17,23 +17,21 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Bhetty Collection | Chic, Unique, and Everything in Between',
-    template: '%s | Bhetty Collection',
+    default: 'Obey Store — Launch your business website in minutes',
+    template: '%s | Obey Store',
   },
   description:
-    'Shop curated Male & Female Wears, Shoes, Bags & Accessories at Bhetty Collection. Chic, unique, and everything in between. Fast delivery across Nigeria.',
+    'Create a clean, mobile-ready online storefront on your own subdomain in minutes. No coding required.',
   keywords: [
-    'Bhetty Collection',
-    'fashion',
-    'male wears',
-    'female wears',
-    'shoes',
-    'bags',
-    'accessories',
+    'Obey Store',
+    'no-code website builder',
+    'online store',
+    'storefront',
+    'ecommerce',
     'Nigeria',
   ],
   openGraph: {
-    siteName: 'Bhetty Collection',
+    siteName: 'Obey Store',
     locale: 'en_NG',
     type: 'website',
   },

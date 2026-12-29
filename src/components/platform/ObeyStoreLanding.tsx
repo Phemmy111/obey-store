@@ -181,7 +181,7 @@ export default function ObeyStoreLanding() {
             <Link href="/sign-in" className="hover:text-neutral-900">
               Sign In
             </Link>
-            <Link href="/onboarding" className="hover:text-neutral-900">
+            <Link href="/sign-up" className="hover:text-neutral-900">
               Create Store
             </Link>
           </div>
