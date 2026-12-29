@@ -24,11 +24,11 @@ export function QuickAddButton({
       product.product_images?.[0]?.url ||
       ''
     addItem({
+      productId: product.id,
       name: product.name,
-      price: product.price_kobo,
+      priceKobo: product.price_kobo,
       image: img,
       quantity: 1,
-      slug: product.slug,
     })
     setIsOpen(true)
   }
