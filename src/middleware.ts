@@ -42,7 +42,12 @@ export default clerkMiddleware(async (auth, req) => {
 
   // Platform root domain: protect owner dashboard and onboarding
   if (isProtectedRoute(req)) {
-    await auth.protect()
+    const { userId } = await auth()
+    if (!userId) {
+      const signInUrl = new URL('/sign-in', req.url)
+      signInUrl.searchParams.set('redirect_url', req.url)
+      return NextResponse.redirect(signInUrl)
+    }
   }
 
   return NextResponse.next()

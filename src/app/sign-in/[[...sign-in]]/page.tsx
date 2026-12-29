@@ -12,7 +12,12 @@ export default function SignInPage() {
             Sign in to manage your store
           </p>
         </div>
-        <SignIn />
+        <SignIn
+          routing="path"
+          path="/sign-in"
+          signUpUrl="/sign-up"
+          fallbackRedirectUrl="/admin"
+        />
       </div>
     </div>
   )

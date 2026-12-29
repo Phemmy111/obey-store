@@ -48,7 +48,11 @@ export default function RootLayout({
       className={`${playfair.variable} ${dmSans.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased" style={{ backgroundColor: '#FAF8F5', color: '#1A1F26' }}>
-        <ClerkProvider>
+        <ClerkProvider
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+          afterSignOutUrl="/"
+        >
           {children}
         </ClerkProvider>
       </body>
