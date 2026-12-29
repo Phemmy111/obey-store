@@ -1,7 +1,18 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Check, LayoutTemplate, Palette, RotateCcw } from 'lucide-react'
+import {
+  Check,
+  Heart,
+  Home,
+  LayoutTemplate,
+  Monitor,
+  Palette,
+  RotateCcw,
+  ShoppingBag,
+  Smartphone,
+  Store,
+} from 'lucide-react'
 import { saveThemeSettings } from '@/app/admin/theme/actions'
 import {
   COLOR_PALETTE_PRESETS,
@@ -14,13 +25,405 @@ import {
 } from '@/lib/theme-presets'
 
 const COLOR_FIELDS: { key: keyof ThemeSettings; label: string; hint: string }[] = [
-  { key: 'primaryColor', label: 'Primary Color', hint: 'Buttons, badges, highlights' },
-  { key: 'accentColor', label: 'Accent Color', hint: 'Gold/secondary accents, dividers' },
-  { key: 'backgroundColor', label: 'Page Background', hint: 'Main storefront canvas' },
-  { key: 'surfaceColor', label: 'Card Surface', hint: 'Product cards & panels' },
-  { key: 'textColor', label: 'Text Color', hint: 'Headings & body text' },
-  { key: 'darkBgColor', label: 'Dark Sections / Footer', hint: 'Hero, lookbook & footer' },
+  { key: 'primaryColor', label: 'Primary Color', hint: 'Buttons & badges' },
+  { key: 'accentColor', label: 'Accent Color', hint: 'Highlights & dividers' },
+  { key: 'backgroundColor', label: 'Background', hint: 'Main page canvas' },
+  { key: 'surfaceColor', label: 'Card Surface', hint: 'Cards & panels' },
+  { key: 'textColor', label: 'Text Color', hint: 'Headings & body' },
+  { key: 'darkBgColor', label: 'Dark / Footer', hint: 'Hero & footer' },
 ]
+
+function DetailedPreview({
+  theme,
+  storeName,
+  mode,
+}: {
+  theme: ThemeSettings
+  storeName: string
+  mode: 'desktop' | 'mobile'
+}) {
+  const isMobile = mode === 'mobile'
+  const radiusPx = getRadiusPx(theme.radiusStyle)
+  const headingClass =
+    theme.fontStyle === 'editorial'
+      ? 'font-display'
+      : theme.fontStyle === 'bold'
+      ? 'font-sans font-black uppercase tracking-tight'
+      : 'font-sans font-semibold tracking-tight'
+
+  const sampleCats = ['General', 'New In', 'Featured']
+  const sampleProducts = [
+    { name: 'Signature Piece', price: '₦25,000' },
+    { name: 'Classic Drop', price: '₦18,500' },
+    { name: 'Studio Pick', price: '₦32,000' },
+  ]
+  const visibleProducts = isMobile ? sampleProducts.slice(0, 2) : sampleProducts
+
+  return (
+    <div
+      className={`mx-auto overflow-hidden border border-black/15 shadow-md transition-all duration-300 ${
+        isMobile ? 'max-w-[320px] rounded-[24px] border-4 border-neutral-800' : 'w-full rounded-xl'
+      }`}
+      style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}
+    >
+      {/* ── HEADER PREVIEW ── */}
+      {theme.layoutId === 'streetwear' && (
+        <div>
+          <div
+            className="text-[8px] font-black uppercase tracking-[0.2em] text-center py-1 text-white"
+            style={{ backgroundColor: theme.primaryColor }}
+          >
+            NEW DROP LIVE · {storeName.toUpperCase()}
+          </div>
+          <div
+            className="px-3 py-2 flex items-center justify-between text-white border-b border-white/10"
+            style={{ backgroundColor: theme.darkBgColor }}
+          >
+            <span className="font-black text-xs uppercase tracking-tighter truncate">{storeName}</span>
+            <span
+              className="text-[9px] font-black uppercase px-2 py-1 text-black"
+              style={{ backgroundColor: theme.accentColor }}
+            >
+              BAG [2]
+            </span>
+          </div>
+        </div>
+      )}
+
+      {theme.layoutId === 'minimal' && (
+        <div
+          className="px-3 py-2.5 flex items-center justify-between border-b border-black/10"
+          style={{ backgroundColor: theme.backgroundColor }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="font-semibold text-xs tracking-tight truncate">{storeName}</span>
+            {!isMobile && (
+              <span className="text-[10px] opacity-60 flex gap-2">
+                <span>Shop</span>
+                <span>General</span>
+              </span>
+            )}
+          </div>
+          <span
+            className="text-[9px] font-semibold px-2.5 py-1 rounded-full text-white flex items-center gap-1"
+            style={{ backgroundColor: theme.primaryColor }}
+          >
+            <ShoppingBag size={10} /> Cart (2)
+          </span>
+        </div>
+      )}
+
+      {theme.layoutId === 'boutique' && (
+        <div
+          className="px-3 py-2.5 grid grid-cols-3 items-center border-b border-black/5"
+          style={{ backgroundColor: theme.surfaceColor }}
+        >
+          <span className="text-[9px] opacity-60 uppercase tracking-wider truncate">
+            {isMobile ? 'Shop' : 'Shop · New'}
+          </span>
+          <span className="font-display text-xs font-bold text-center truncate">{storeName}</span>
+          <div className="flex items-center justify-end gap-1.5">
+            <span className="w-5 h-5 rounded-full bg-black/5 flex items-center justify-center">
+              <Heart size={10} />
+            </span>
+            <span
+              className="w-5 h-5 rounded-full text-white flex items-center justify-center"
+              style={{ backgroundColor: theme.primaryColor }}
+            >
+              <ShoppingBag size={10} />
+            </span>
+          </div>
+        </div>
+      )}
+
+      {(theme.layoutId === 'editorial' || theme.layoutId === 'luxury-dark') && (
+        <div
+          className="px-3.5 py-2.5 flex items-center justify-between text-white border-b border-white/10"
+          style={{ backgroundColor: theme.darkBgColor }}
+        >
+          <span className={`${headingClass} text-xs truncate`}>{storeName}</span>
+          <div className="flex items-center gap-2 text-white/80">
+            <Heart size={11} />
+            <ShoppingBag size={11} />
+          </div>
+        </div>
+      )}
+
+      {/* ── HERO PREVIEW ── */}
+      {theme.layoutId === 'minimal' && (
+        <div className={`p-3.5 grid gap-3 items-center ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
+          <div className="space-y-1.5">
+            <span
+              className="inline-block text-[8px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border"
+              style={{ borderColor: theme.accentColor, color: theme.accentColor }}
+            >
+              {storeName}
+            </span>
+            <h4 className={`${headingClass} text-lg leading-tight`}>Modern essentials</h4>
+            <p className="text-[10px] opacity-65">Clean, thoughtfully curated products.</p>
+            <span
+              className="inline-block mt-1 px-3 py-1 rounded-full text-[9px] font-semibold text-white"
+              style={{ backgroundColor: theme.primaryColor }}
+            >
+              Browse Catalog →
+            </span>
+          </div>
+          <div
+            className="h-24 rounded-xl border border-black/10 flex items-center justify-center text-[10px] opacity-40"
+            style={{ backgroundColor: theme.surfaceColor }}
+          >
+            Featured Product
+          </div>
+        </div>
+      )}
+
+      {theme.layoutId === 'streetwear' && (
+        <div className="p-4 text-white border-b-2 border-black" style={{ backgroundColor: theme.darkBgColor }}>
+          <span
+            className="inline-block text-[8px] font-black uppercase tracking-widest px-2 py-0.5 text-black mb-1.5"
+            style={{ backgroundColor: theme.accentColor }}
+          >
+            DROP 01
+          </span>
+          <h4 className="text-2xl font-black uppercase tracking-tighter leading-none mb-2">
+            {storeName}
+          </h4>
+          <span
+            className="inline-block px-3 py-1 text-[9px] font-black uppercase text-white border border-white"
+            style={{ backgroundColor: theme.primaryColor }}
+          >
+            SHOP THE DROP →
+          </span>
+        </div>
+      )}
+
+      {theme.layoutId === 'boutique' && (
+        <div className="p-3">
+          <div
+            className="rounded-2xl p-4 text-center border border-black/5 shadow-sm"
+            style={{ backgroundColor: theme.surfaceColor }}
+          >
+            <span
+              className="inline-block px-2.5 py-0.5 rounded-full text-[8px] font-semibold uppercase tracking-widest text-white mb-1.5"
+              style={{ backgroundColor: theme.primaryColor }}
+            >
+              {storeName}
+            </span>
+            <h4 className="font-display text-lg font-bold leading-tight mb-1">Welcome Home</h4>
+            <span
+              className="inline-block mt-1 px-3.5 py-1 rounded-full text-[9px] font-semibold text-white"
+              style={{ backgroundColor: theme.darkBgColor }}
+            >
+              Explore Shop
+            </span>
+          </div>
+        </div>
+      )}
+
+      {(theme.layoutId === 'editorial' || theme.layoutId === 'luxury-dark') && (
+        <div
+          className="px-4 py-6 text-white"
+          style={{
+            background: `radial-gradient(ellipse at 75% 50%, ${theme.primaryColor}44 0%, ${theme.darkBgColor} 70%)`,
+          }}
+        >
+          <p className="text-[8px] uppercase tracking-[0.25em] mb-1" style={{ color: theme.accentColor }}>
+            {storeName}
+          </p>
+          <h4 className={`${headingClass} text-xl leading-tight mb-2`}>Curated for you.</h4>
+          <span
+            className="inline-block px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-black"
+            style={{ backgroundColor: theme.accentColor, borderRadius: radiusPx }}
+          >
+            Shop Now
+          </span>
+        </div>
+      )}
+
+      {/* ── CATEGORY PREVIEW ── */}
+      <div className="px-3.5 pt-3 pb-1">
+        {theme.layoutId === 'minimal' && (
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {['All', ...sampleCats].map((c, i) => (
+              <span
+                key={c}
+                className="shrink-0 text-[9px] px-2.5 py-1 rounded-full border border-black/15 font-medium"
+                style={
+                  i === 0
+                    ? { backgroundColor: theme.textColor, color: theme.backgroundColor }
+                    : { backgroundColor: theme.surfaceColor }
+                }
+              >
+                {c}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {theme.layoutId === 'boutique' && (
+          <div className="flex justify-center gap-3 pb-1">
+            {sampleCats.map((c) => (
+              <div key={c} className="flex flex-col items-center gap-1">
+                <div
+                  className="w-9 h-9 rounded-full border-2 flex items-center justify-center text-white text-[10px] font-bold"
+                  style={{ borderColor: theme.accentColor, backgroundColor: theme.primaryColor }}
+                >
+                  {c.charAt(0)}
+                </div>
+                <span className="text-[8px] font-medium">{c}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {theme.layoutId === 'streetwear' && (
+          <div className="grid grid-cols-2 gap-1.5">
+            {sampleCats.slice(0, 2).map((c) => (
+              <div
+                key={c}
+                className="px-2.5 py-3 border-2 border-black text-white text-[10px] font-black uppercase"
+                style={{ backgroundColor: theme.darkBgColor }}
+              >
+                {c} →
+              </div>
+            ))}
+          </div>
+        )}
+
+        {theme.layoutId === 'luxury-dark' && (
+          <div className="grid grid-cols-3 gap-1.5">
+            {sampleCats.slice(0, 2).map((c, i) => (
+              <div
+                key={c}
+                className={`px-2.5 py-3 border border-white/15 text-white text-[9px] font-display font-bold ${
+                  i === 0 ? 'col-span-2' : ''
+                }`}
+                style={{ backgroundColor: theme.surfaceColor }}
+              >
+                {c}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {theme.layoutId === 'editorial' && (
+          <div className="grid grid-cols-3 gap-1.5">
+            {sampleCats.map((c) => (
+              <div
+                key={c}
+                className="px-2 py-3 text-white text-[9px] font-display font-bold flex items-end"
+                style={{
+                  background: `linear-gradient(145deg, ${theme.darkBgColor}, ${theme.primaryColor})`,
+                  borderRadius: radiusPx,
+                }}
+              >
+                {c}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ── PRODUCT CARDS PREVIEW ── */}
+      <div className="p-3.5">
+        <div className={`grid gap-2.5 ${isMobile ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          {visibleProducts.map((p, i) => (
+            <div
+              key={p.name}
+              className={`overflow-hidden flex flex-col ${
+                theme.layoutId === 'streetwear'
+                  ? 'border-2 border-black'
+                  : theme.layoutId === 'boutique'
+                  ? 'rounded-2xl p-2 border border-black/5 shadow-sm text-center'
+                  : theme.layoutId === 'luxury-dark'
+                  ? 'border border-white/15'
+                  : 'border border-black/10 p-2'
+              }`}
+              style={{
+                backgroundColor: theme.surfaceColor,
+                borderRadius: theme.layoutId === 'boutique' ? '14px' : radiusPx,
+              }}
+            >
+              <div
+                className="h-14 flex items-center justify-center text-[8px] text-white/70 font-medium"
+                style={{
+                  backgroundColor: i % 2 === 0 ? theme.darkBgColor : theme.primaryColor,
+                  borderRadius:
+                    theme.layoutId === 'streetwear'
+                      ? '0px'
+                      : theme.layoutId === 'boutique'
+                      ? '10px'
+                      : radiusPx,
+                }}
+              >
+                Photo
+              </div>
+
+              {theme.layoutId === 'streetwear' && (
+                <div
+                  className="text-center text-[8px] font-black uppercase py-1 text-white border-y-2 border-black"
+                  style={{ backgroundColor: theme.primaryColor }}
+                >
+                  QUICK ADD
+                </div>
+              )}
+
+              <div className={theme.layoutId === 'streetwear' || theme.layoutId === 'luxury-dark' ? 'p-2' : 'pt-2'}>
+                <div className="text-[10px] font-semibold truncate">{p.name}</div>
+                <div className="text-[9px] font-bold" style={{ color: theme.accentColor }}>
+                  {p.price}
+                </div>
+
+                {theme.layoutId === 'minimal' && (
+                  <div className="mt-1.5 text-center text-[8px] font-semibold py-1 rounded border border-black/15">
+                    + Add to Cart
+                  </div>
+                )}
+                {theme.layoutId === 'boutique' && (
+                  <div
+                    className="mt-1.5 text-center text-[8px] font-semibold py-1 rounded-full text-white"
+                    style={{ backgroundColor: theme.primaryColor }}
+                  >
+                    Add to Bag
+                  </div>
+                )}
+                {theme.layoutId === 'luxury-dark' && (
+                  <div className="mt-1.5 text-center text-[7px] uppercase tracking-widest py-1 border border-white/25 text-white">
+                    Add
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── FOOTER PREVIEW ── */}
+      <div
+        className="px-3.5 py-2 flex items-center justify-between text-[8px] text-white/60"
+        style={{ backgroundColor: theme.darkBgColor }}
+      >
+        <span>© {new Date().getFullYear()} {storeName}</span>
+        <span style={{ color: theme.accentColor }}>Obey Store</span>
+      </div>
+
+      {/* Streetwear mobile dock preview */}
+      {theme.layoutId === 'streetwear' && isMobile && (
+        <div
+          className="m-2 rounded-xl px-2 py-1.5 flex items-center justify-around text-white text-[8px] font-bold uppercase"
+          style={{ backgroundColor: theme.darkBgColor }}
+        >
+          <span className="flex flex-col items-center gap-0.5"><Home size={11} />Home</span>
+          <span className="flex flex-col items-center gap-0.5"><Store size={11} />Shop</span>
+          <span className="flex flex-col items-center gap-0.5"><Heart size={11} />Saved</span>
+          <span className="flex flex-col items-center gap-0.5" style={{ color: theme.accentColor }}>
+            <ShoppingBag size={11} />Bag
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function ThemeCustomizerClient({
   initialTheme,
@@ -30,16 +433,9 @@ export default function ThemeCustomizerClient({
   storeName: string
 }) {
   const [theme, setTheme] = useState<ThemeSettings>(initialTheme)
+  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop')
   const [isPending, startTransition] = useTransition()
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
-
-  const radiusPx = getRadiusPx(theme.radiusStyle)
-  const headingClass =
-    theme.fontStyle === 'editorial'
-      ? 'font-display'
-      : theme.fontStyle === 'bold'
-      ? 'font-sans font-black uppercase tracking-tight'
-      : 'font-sans font-semibold tracking-tight'
 
   const applyPalette = (paletteId: string) => {
     const p = COLOR_PALETTE_PRESETS.find((x) => x.id === paletteId)
@@ -100,7 +496,7 @@ export default function ThemeCustomizerClient({
   }
 
   return (
-    <form onSubmit={handleSave} className="space-y-8">
+    <form onSubmit={handleSave} className="space-y-6 pb-24 sm:pb-6">
       {status && (
         <div
           className={`px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2 ${
@@ -114,72 +510,43 @@ export default function ThemeCustomizerClient({
         </div>
       )}
 
-      {/* Live Preview */}
-      <div
-        className="overflow-hidden border border-gray-200 shadow-sm"
-        style={{
-          backgroundColor: theme.backgroundColor,
-          color: theme.textColor,
-          borderRadius: radiusPx,
-        }}
-      >
-        <div
-          className="px-5 py-3 flex items-center justify-between text-white"
-          style={{ backgroundColor: theme.darkBgColor }}
-        >
-          <span className={`${headingClass} text-sm`}>{storeName}</span>
-          <span
-            className="text-[11px] font-semibold px-3 py-1 text-white"
-            style={{ backgroundColor: theme.primaryColor, borderRadius: radiusPx }}
-          >
-            Shop Now
+      {/* Detailed Live Preview with Desktop / Mobile Switch */}
+      <section className="bg-gray-100/80 rounded-xl border border-gray-200 p-3 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-600">
+            Live Homepage Preview ({LAYOUT_TEMPLATES.find((l) => l.id === theme.layoutId)?.name})
           </span>
-        </div>
-        <div className="p-5 sm:p-6">
-          <p
-            className="text-[10px] font-bold uppercase tracking-[0.2em] mb-1"
-            style={{ color: theme.accentColor }}
-          >
-            Live Storefront Preview
-          </p>
-          <h3 className={`${headingClass} text-2xl mb-4`} style={{ color: theme.textColor }}>
-            Featured Collection
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {['Signature Item', 'New Arrival', 'Bestseller'].map((label, i) => (
-              <div
-                key={label}
-                className="p-3 border border-black/10"
-                style={{ backgroundColor: theme.surfaceColor, borderRadius: radiusPx }}
-              >
-                <div
-                  className="h-16 mb-2.5 flex items-center justify-center text-white/80 text-xs font-medium"
-                  style={{
-                    backgroundColor: i % 2 === 0 ? theme.darkBgColor : theme.primaryColor,
-                    borderRadius: radiusPx,
-                  }}
-                >
-                  {label}
-                </div>
-                <div className="text-xs font-semibold truncate">{label}</div>
-                <div className="text-[11px] font-bold mt-0.5" style={{ color: theme.accentColor }}>
-                  ₦25,000
-                </div>
-              </div>
-            ))}
+          <div className="inline-flex rounded-lg bg-white border border-gray-200 p-0.5">
+            <button
+              type="button"
+              onClick={() => setPreviewMode('desktop')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                previewMode === 'desktop' ? 'bg-black text-white' : 'text-gray-600'
+              }`}
+            >
+              <Monitor size={13} /> <span className="hidden sm:inline">Desktop</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewMode('mobile')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                previewMode === 'mobile' ? 'bg-black text-white' : 'text-gray-600'
+              }`}
+            >
+              <Smartphone size={13} /> <span className="hidden sm:inline">Mobile</span>
+            </button>
           </div>
         </div>
-      </div>
+
+        <DetailedPreview theme={theme} storeName={storeName} mode={previewMode} />
+      </section>
 
       {/* Layout & Style Templates */}
-      <section className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 space-y-4">
+      <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 space-y-4">
         <div className="flex items-center gap-2">
           <LayoutTemplate size={18} className="text-[#B8882C]" />
-          <h2 className="text-lg font-bold text-gray-900">1. Choose a Layout &amp; Style Template</h2>
+          <h2 className="text-base sm:text-lg font-bold text-gray-900">1. Layout &amp; UX Template</h2>
         </div>
-        <p className="text-xs text-gray-500">
-          Pick a vibe tailored to what you sell. Selecting a template also applies its matching colour palette (you can tweak colours below).
-        </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {LAYOUT_TEMPLATES.map((tpl) => {
@@ -207,7 +574,7 @@ export default function ThemeCustomizerClient({
                     </span>
                   )}
                 </div>
-                <p className={`text-[11px] font-medium mb-1.5 ${active ? 'text-[#D4AF37]' : 'text-[#B8882C]'}`}>
+                <p className={`text-[11px] font-medium mb-1 ${active ? 'text-[#D4AF37]' : 'text-[#B8882C]'}`}>
                   Best for: {tpl.bestFor}
                 </p>
                 <p className={`text-xs leading-relaxed ${active ? 'text-white/75' : 'text-gray-500'}`}>
@@ -218,7 +585,7 @@ export default function ThemeCustomizerClient({
           })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-gray-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-gray-100">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
               Typography Style
@@ -251,22 +618,22 @@ export default function ThemeCustomizerClient({
       </section>
 
       {/* Colour Templates */}
-      <section className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 space-y-5">
-        <div className="flex items-center justify-between gap-3">
+      <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 space-y-5">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Palette size={18} className="text-[#B8882C]" />
-            <h2 className="text-lg font-bold text-gray-900">2. Colour Palette &amp; Custom Tweaks</h2>
+            <h2 className="text-base sm:text-lg font-bold text-gray-900">2. Colour Palette</h2>
           </div>
           <button
             type="button"
             onClick={() => setTheme(DEFAULT_THEME_SETTINGS)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-black"
+            className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-black"
           >
-            <RotateCcw size={13} /> Reset to Default
+            <RotateCcw size={13} /> Reset
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {COLOR_PALETTE_PRESETS.map((p) => {
             const active = theme.paletteId === p.id
             return (
@@ -274,11 +641,11 @@ export default function ThemeCustomizerClient({
                 key={p.id}
                 type="button"
                 onClick={() => applyPalette(p.id)}
-                className={`text-left p-3.5 rounded-xl border transition-all ${
+                className={`text-left p-3 rounded-xl border transition-all ${
                   active ? 'border-black ring-2 ring-black/10' : 'border-gray-200 hover:border-gray-400'
                 }`}
               >
-                <div className="flex items-center gap-1.5 mb-2">
+                <div className="flex items-center gap-1.5 mb-1.5">
                   {[p.primaryColor, p.accentColor, p.backgroundColor, p.darkBgColor].map((c, idx) => (
                     <span
                       key={idx}
@@ -299,34 +666,35 @@ export default function ThemeCustomizerClient({
           })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-gray-100">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 pt-4 border-t border-gray-100">
           {COLOR_FIELDS.map((field) => {
             const val = String(theme[field.key] || '#000000')
             return (
               <div key={field.key} className="space-y-1">
                 <label className="block text-xs font-semibold text-gray-700">{field.label}</label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <input
                     type="color"
                     value={val}
                     onChange={(e) => updateColor(field.key, e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-gray-300 cursor-pointer bg-white p-0.5 shrink-0"
+                    className="w-9 h-9 rounded-lg border border-gray-300 cursor-pointer bg-white p-0.5 shrink-0"
                   />
                   <input
                     type="text"
                     value={val}
                     onChange={(e) => updateColor(field.key, e.target.value)}
-                    className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-gray-300 text-xs font-mono uppercase"
+                    className="flex-1 min-w-0 px-2 py-2 rounded-lg border border-gray-300 text-[11px] font-mono uppercase"
                   />
                 </div>
-                <p className="text-[10px] text-gray-400">{field.hint}</p>
+                <p className="text-[10px] text-gray-400 truncate">{field.hint}</p>
               </div>
             )
           })}
         </div>
       </section>
 
-      <div className="flex justify-end">
+      {/* Sticky mobile save bar / standard desktop button */}
+      <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-gray-200 p-3 sm:static sm:bg-transparent sm:border-0 sm:p-0 sm:flex sm:justify-end">
         <button
           type="submit"
           disabled={isPending}
