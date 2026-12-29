@@ -34,12 +34,12 @@ export default function OnboardingPage() {
 
   return (
     <main className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg bg-white border border-neutral-200 rounded-2xl p-8 shadow-sm">
-        <div className="mb-8">
+      <div className="w-full max-w-lg bg-white border border-neutral-200 rounded-2xl p-5 sm:p-8 shadow-sm">
+        <div className="mb-6 sm:mb-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
             Obey Store
           </p>
-          <h1 className="mt-2 text-2xl font-bold text-neutral-900">
+          <h1 className="mt-2 font-display text-2xl font-bold text-neutral-900">
             Launch your business website
           </h1>
           <p className="mt-1 text-sm text-neutral-600">
@@ -87,9 +87,9 @@ export default function OnboardingPage() {
                   setSlug(toSlug(e.target.value))
                 }}
                 placeholder="bhetthy"
-                className="flex-1 px-3.5 py-2.5 text-sm focus:outline-none"
+                className="flex-1 min-w-0 px-3.5 py-2.5 text-sm focus:outline-none"
               />
-              <span className="bg-neutral-100 border-l border-neutral-300 px-3 py-2.5 text-sm text-neutral-600">
+              <span className="shrink-0 bg-neutral-100 border-l border-neutral-300 px-2.5 sm:px-3 py-2.5 text-xs sm:text-sm text-neutral-600 flex items-center">
                 .{ROOT_DOMAIN}
               </span>
             </div>

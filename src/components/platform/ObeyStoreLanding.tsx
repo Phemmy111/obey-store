@@ -4,105 +4,167 @@ const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
 
 export default function ObeyStoreLanding() {
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-neutral-900">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#141414] overflow-x-hidden selection:bg-[#C89B3C]/20">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-[#FAF8F5]/90 backdrop-blur border-b border-neutral-200">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="font-bold text-xl tracking-tight">
-            Obey <span className="text-[#C89B3C]">Store</span>
+      <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-neutral-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <Link
+            href="/"
+            className="font-display text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
+          >
+            Obey <span className="text-[#B88A2E]">Store</span>
           </Link>
-          <div className="flex items-center gap-3">
+
+          <nav className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <a
+              href="#how-it-works"
+              className="hidden md:inline-block text-sm font-medium text-neutral-600 hover:text-neutral-900 px-3 py-2 transition-colors"
+            >
+              How It Works
+            </a>
+            <a
+              href="#preview"
+              className="hidden md:inline-block text-sm font-medium text-neutral-600 hover:text-neutral-900 px-3 py-2 transition-colors"
+            >
+              Preview
+            </a>
             <Link
               href="/sign-in"
-              className="text-sm font-medium text-neutral-700 hover:text-neutral-900 px-3 py-2"
+              className="text-xs sm:text-sm font-medium text-neutral-700 hover:text-neutral-900 px-2.5 sm:px-3 py-2 whitespace-nowrap transition-colors"
             >
               Sign In
             </Link>
             <Link
               href="/sign-up"
-              className="text-sm font-medium bg-neutral-900 text-white px-4 py-2 rounded-lg hover:bg-neutral-800 transition-colors"
+              className="text-xs sm:text-sm font-medium bg-[#141414] text-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-neutral-800 transition-colors whitespace-nowrap"
             >
-              Create Your Store
+              Get Started
             </Link>
-          </div>
+          </nav>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-6 pt-20 pb-16 text-center">
-        <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#9A7420] bg-[#C89B3C]/10 border border-[#C89B3C]/30 rounded-full px-4 py-1.5 mb-6">
-          No-Code Business Storefronts
-        </span>
-        <h1 className="text-4xl sm:text-6xl font-bold tracking-tight max-w-3xl mx-auto leading-[1.1]">
-          Launch your business website in minutes.
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 sm:pt-24 pb-12 sm:pb-20 text-center">
+        <div className="inline-flex items-center gap-2.5 mb-6 sm:mb-8">
+          <span className="h-px w-6 sm:w-8 bg-[#B88A2E]/60" />
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#8F6A1B]">
+            No-Code Business Storefronts
+          </span>
+          <span className="h-px w-6 sm:w-8 bg-[#B88A2E]/60" />
+        </div>
+
+        <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-[#141414] leading-[1.08] max-w-4xl mx-auto">
+          Your business deserves a{' '}
+          <span className="italic font-normal text-[#8F6A1B]">timeless</span>{' '}
+          online store.
         </h1>
-        <p className="mt-5 text-base sm:text-lg text-neutral-600 max-w-2xl mx-auto">
-          Sign up, enter your business details, pick a proven storefront template,
-          and go live on your own subdomain — zero coding required.
+
+        <p className="mt-5 sm:mt-6 text-sm sm:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed px-1">
+          Sign up, add your brand details and products, and launch a clean,
+          mobile-ready storefront on your own subdomain — zero coding required.
         </p>
 
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
           <Link
             href="/sign-up"
-            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors"
+            className="px-8 py-3.5 rounded-full bg-[#141414] text-white text-sm font-semibold hover:bg-neutral-800 transition-colors shadow-sm text-center"
           >
             Start Building Free
           </Link>
           <a
             href="#how-it-works"
-            className="w-full sm:w-auto px-7 py-3.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold hover:border-neutral-900 transition-colors"
+            className="px-8 py-3.5 rounded-full border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold hover:border-neutral-900 transition-colors text-center"
           >
             See How It Works
           </a>
         </div>
 
-        <p className="mt-6 text-xs text-neutral-500">
-          Your store URL:{' '}
-          <span className="font-mono text-neutral-800 bg-white border border-neutral-200 rounded px-2 py-1">
+        <div className="mt-8 sm:mt-10 inline-flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-500">
+          <span>Your store URL:</span>
+          <span className="font-mono text-[11px] sm:text-xs text-neutral-800 bg-white border border-neutral-200 rounded-full px-3.5 py-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] break-all">
             yourbusiness.{ROOT_DOMAIN}
           </span>
-        </p>
+        </div>
+      </section>
+
+      {/* Classic Highlights Strip */}
+      <section className="border-y border-neutral-200/80 bg-white/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-8 text-center">
+          <div>
+            <p className="font-display text-lg sm:text-xl font-bold text-[#141414]">
+              5 Minutes
+            </p>
+            <p className="mt-0.5 text-xs text-neutral-500 uppercase tracking-wider">
+              From sign-up to live storefront
+            </p>
+          </div>
+          <div className="sm:border-x sm:border-neutral-200">
+            <p className="font-display text-lg sm:text-xl font-bold text-[#141414]">
+              Mobile-First
+            </p>
+            <p className="mt-0.5 text-xs text-neutral-500 uppercase tracking-wider">
+              Built for phones &amp; desktops
+            </p>
+          </div>
+          <div>
+            <p className="font-display text-lg sm:text-xl font-bold text-[#141414]">
+              WhatsApp-Ready
+            </p>
+            <p className="mt-0.5 text-xs text-neutral-500 uppercase tracking-wider">
+              Bank transfer &amp; direct orders
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* How It Works */}
       <section
         id="how-it-works"
-        className="max-w-6xl mx-auto px-6 py-16 border-t border-neutral-200"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24"
       >
-        <div className="text-center mb-12">
-          <h2 className="text-2xl sm:text-3xl font-bold">
+        <div className="text-center mb-10 sm:mb-14">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8F6A1B] mb-2">
+            Simple Process
+          </p>
+          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
             From sign-up to live store in 3 steps
           </h2>
-          <p className="mt-2 text-sm text-neutral-600">
-            Built for business owners who want to sell online without hiring a developer.
+          <p className="mt-3 text-sm sm:text-base text-neutral-600 max-w-xl mx-auto">
+            Designed for business owners who want an elevated online presence
+            without hiring a developer.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {[
             {
               step: '01',
               title: 'Create your account',
-              desc: 'Sign up securely and pick your store name and subdomain.',
+              desc: 'Sign up securely in seconds and reserve your custom store name and subdomain.',
             },
             {
               step: '02',
               title: 'Add your business info',
-              desc: 'Upload your logo, brand color, WhatsApp number, and products from your dashboard.',
+              desc: 'Upload your logo, pick your brand color, set your WhatsApp number, and add products from your dashboard.',
             },
             {
               step: '03',
               title: 'Share your live link',
-              desc: 'Customers browse, add to cart, and place orders directly from your storefront.',
+              desc: 'Customers browse your catalog, add items to cart, and place orders directly from your storefront.',
             },
           ].map((item) => (
             <div
               key={item.step}
-              className="bg-white border border-neutral-200 rounded-2xl p-6"
+              className="bg-white border border-neutral-200/90 rounded-2xl p-6 sm:p-8 transition-all hover:border-[#B88A2E]/50 hover:shadow-sm"
             >
-              <span className="text-xs font-bold text-[#C89B3C]">{item.step}</span>
-              <h3 className="mt-2 text-lg font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+              <span className="font-display text-2xl font-bold text-[#B88A2E]/80">
+                {item.step}
+              </span>
+              <h3 className="mt-3 font-display text-xl font-bold text-[#141414]">
+                {item.title}
+              </h3>
+              <p className="mt-2.5 text-sm text-neutral-600 leading-relaxed">
                 {item.desc}
               </p>
             </div>
@@ -110,27 +172,45 @@ export default function ObeyStoreLanding() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="max-w-6xl mx-auto px-6 py-16 border-t border-neutral-200">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+      {/* Store Preview & Features */}
+      <section
+        id="preview"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-24 border-t border-neutral-200/80"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold">
-              See what your store will look like
-            </h2>
-            <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
-              Every Obey Store launches with a clean, mobile-first e-commerce
-              design built to convert visitors into paying customers.
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8F6A1B] mb-2">
+              Storefront Template
             </p>
-            <ul className="mt-6 space-y-3 text-sm text-neutral-800">
-              <li>✓ Full Owner Dashboard (products, categories, orders, customers)</li>
-              <li>✓ Hero media sliders, discounts, reviews &amp; delivery rates</li>
-              <li>✓ Instant subdomain on {ROOT_DOMAIN}</li>
-              <li>✓ Bank transfer &amp; WhatsApp-ready checkout flow</li>
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
+              Crafted to look classic on every screen
+            </h2>
+            <p className="mt-3 sm:mt-4 text-sm sm:text-base text-neutral-600 leading-relaxed">
+              Every Obey Store launches with a proven, editorial e-commerce
+              layout engineered to showcase your products cleanly and convert
+              visitors into paying customers.
+            </p>
+
+            <ul className="mt-6 sm:mt-8 space-y-3.5 text-sm text-neutral-800">
+              {[
+                'Full Owner Dashboard — products, categories, orders & customers',
+                'Hero media sliders, discount codes, reviews & delivery rates',
+                `Instant custom subdomain on ${ROOT_DOMAIN}`,
+                'Bank transfer & WhatsApp-ready checkout experience',
+              ].map((feature) => (
+                <li key={feature} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#B88A2E]/15 text-[#8F6A1B] text-xs font-bold">
+                    ✓
+                  </span>
+                  <span className="leading-relaxed">{feature}</span>
+                </li>
+              ))}
             </ul>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+
+            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <Link
                 href="/sign-up"
-                className="inline-block px-6 py-3 rounded-xl bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors"
+                className="px-7 py-3.5 rounded-full bg-[#141414] text-white text-sm font-semibold hover:bg-neutral-800 transition-colors text-center"
               >
                 Launch Your Store
               </Link>
@@ -138,53 +218,121 @@ export default function ObeyStoreLanding() {
                 href="https://bhetthy-collection.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block px-6 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold hover:border-neutral-900 transition-colors"
+                className="px-7 py-3.5 rounded-full border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold hover:border-neutral-900 transition-colors text-center"
               >
                 View Live Example ↗
               </a>
             </div>
           </div>
 
-          <div className="bg-neutral-900 text-white rounded-2xl p-8 border border-neutral-800 shadow-lg">
-            <div className="flex items-center gap-2 mb-6">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-green-400" />
-              <span className="ml-2 text-xs text-neutral-400 font-mono truncate">
-                https://yourshop.{ROOT_DOMAIN}
-              </span>
+          {/* Browser Mockup */}
+          <div className="bg-[#141414] text-white rounded-2xl p-4 sm:p-6 border border-neutral-800 shadow-2xl">
+            <div className="flex items-center gap-2 pb-4 border-b border-neutral-800">
+              <span className="w-2.5 h-2.5 rounded-full bg-red-400/90 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90 shrink-0" />
+              <div className="ml-2 flex-1 min-w-0 bg-neutral-900 border border-neutral-800 rounded-full px-3 py-1">
+                <p className="text-[11px] text-neutral-400 font-mono truncate">
+                  https://yourshop.{ROOT_DOMAIN}
+                </p>
+              </div>
             </div>
-            <div className="space-y-4">
-              <div className="h-32 rounded-xl bg-gradient-to-br from-[#C89B3C]/30 to-neutral-800 flex items-end p-4">
-                <div>
-                  <p className="text-xs uppercase tracking-widest text-[#E5C77A]">
-                    Featured Collection
-                  </p>
-                  <p className="text-lg font-semibold">Your Business Name</p>
+
+            <div className="mt-4 space-y-4">
+              {/* Mock Store Header */}
+              <div className="flex items-center justify-between px-1">
+                <span className="font-display text-sm font-bold tracking-wide text-white">
+                  YOUR BRAND
+                </span>
+                <div className="flex items-center gap-3 text-[10px] uppercase tracking-widest text-neutral-400">
+                  <span>Shop</span>
+                  <span>Cart (0)</span>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="h-20 rounded-lg bg-neutral-800 border border-neutral-700" />
-                <div className="h-20 rounded-lg bg-neutral-800 border border-neutral-700" />
-                <div className="h-20 rounded-lg bg-neutral-800 border border-neutral-700" />
+
+              {/* Mock Hero Banner */}
+              <div className="h-36 sm:h-44 rounded-xl bg-gradient-to-br from-[#B88A2E]/35 via-neutral-800 to-neutral-900 border border-neutral-700/60 flex items-end p-4 sm:p-5">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#E5C77A]">
+                    Featured Collection
+                  </p>
+                  <p className="mt-1 font-display text-lg sm:text-xl font-bold">
+                    Your Business Name
+                  </p>
+                  <span className="mt-2 inline-block text-[10px] uppercase tracking-wider border-b border-[#E5C77A]/70 pb-0.5 text-neutral-200">
+                    Shop Now
+                  </span>
+                </div>
+              </div>
+
+              {/* Mock Product Cards */}
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                {['New Arrival', 'Best Seller', 'Limited'].map((tag) => (
+                  <div
+                    key={tag}
+                    className="rounded-lg bg-neutral-900 border border-neutral-800 p-2"
+                  >
+                    <div className="h-14 sm:h-16 rounded-md bg-gradient-to-b from-neutral-700/50 to-neutral-800 mb-2" />
+                    <p className="text-[9px] sm:text-[10px] text-neutral-300 truncate">
+                      {tag}
+                    </p>
+                    <p className="text-[9px] text-[#E5C77A] font-medium mt-0.5">
+                      ₦25,000
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Final Editorial CTA Band */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24">
+        <div className="bg-[#141414] text-white rounded-3xl px-6 py-12 sm:px-12 sm:py-16 text-center border border-neutral-800">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C77A] mb-3">
+            Start Today
+          </p>
+          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight max-w-2xl mx-auto">
+            Ready to open your doors online?
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-neutral-400 max-w-lg mx-auto">
+            Create your free store in minutes and share a link your customers
+            will love browsing on any device.
+          </p>
+          <div className="mt-8">
+            <Link
+              href="/sign-up"
+              className="inline-block w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#C89B3C] text-[#141414] text-sm font-semibold hover:bg-[#d6ac4f] transition-colors"
+            >
+              Create Your Free Store
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
-      <footer className="border-t border-neutral-200 py-8">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <p>© {new Date().getFullYear()} Obey Store. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <Link href="/sign-in" className="hover:text-neutral-900">
+      <footer className="border-t border-neutral-200/80 py-8 bg-white/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+          <div className="flex items-center gap-2">
+            <span className="font-display text-sm font-bold text-[#141414]">
+              Obey <span className="text-[#B88A2E]">Store</span>
+            </span>
+            <span className="text-neutral-300">|</span>
+            <p>© {new Date().getFullYear()} All rights reserved.</p>
+          </div>
+          <div className="flex items-center gap-5">
+            <Link href="/sign-in" className="hover:text-neutral-900 transition-colors">
               Sign In
             </Link>
-            <Link href="/sign-up" className="hover:text-neutral-900">
+            <Link href="/sign-up" className="hover:text-neutral-900 transition-colors">
               Create Store
             </Link>
-            <Link href="/super-admin" prefetch={false} className="hover:text-neutral-900">
+            <Link
+              href="/super-admin"
+              prefetch={false}
+              className="hover:text-neutral-900 transition-colors"
+            >
               Admin
             </Link>
           </div>
