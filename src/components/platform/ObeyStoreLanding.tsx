@@ -184,6 +184,9 @@ export default function ObeyStoreLanding() {
             <Link href="/sign-up" className="hover:text-neutral-900">
               Create Store
             </Link>
+            <Link href="/super-admin" prefetch={false} className="hover:text-neutral-900">
+              Admin
+            </Link>
           </div>
         </div>
       </footer>
