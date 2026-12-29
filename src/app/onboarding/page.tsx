@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { createStoreAction, type OnboardingState } from './actions'
 
@@ -33,10 +34,31 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-12">
+    <main className="min-h-screen relative bg-[#FAF8F5] flex items-center justify-center px-4 py-12">
+      <Link
+        href="/"
+        aria-label="Cancel and return home"
+        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900 hover:text-neutral-900 shadow-sm transition-colors"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </Link>
+
       <div className="w-full max-w-lg bg-white border border-neutral-200 rounded-2xl p-5 sm:p-8 shadow-sm">
         <div className="mb-6 sm:mb-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#8F6A1B]">
             Obey Store
           </p>
           <h1 className="mt-2 font-display text-2xl font-bold text-neutral-900">
