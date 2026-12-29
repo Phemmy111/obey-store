@@ -17,31 +17,37 @@ export default async function HomePage() {
   }
 
   const { getHeroSettings } = await import('@/lib/site-settings')
-  const [sliderConfig, allSliders, allProducts, contact, heroSettings] = await Promise.all([
+  const { getCategories } = await import('@/lib/supabase/storefront')
+  const [sliderConfig, allSliders, allProducts, contact, heroSettings, storeCategories] = await Promise.all([
     getSliderConfig('/'),
     getAllSlidersConfig(),
     getProducts(),
     getSiteContactSettings(store.id),
     getHeroSettings(store.id),
+    getCategories(),
   ])
   const whatsapp = store.whatsapp_number || contact.whatsappNumber
   const newArrivals = allProducts.slice(0, 4)
 
   // Helper to extract the first media from a specific slider config
-  const getCatMedia = (slug: string, fallback: string) => {
-    const customSlider = allSliders.find((s: any) => s.targetPage === `home-cat-${slug}`)
+  const getCatMedia = (slug: string) => {
+    const customSlider = allSliders.find(
+      (s: any) =>
+        s.targetPage === `/shop/category/${slug}` || s.targetPage === `home-cat-${slug}`
+    )
     if (customSlider && customSlider.media && customSlider.media.length > 0) {
       return { url: customSlider.media[0].url, isVideo: customSlider.media[0].isVideo }
     }
-    return { url: fallback, isVideo: false }
+    return { url: '', isVideo: false }
   }
 
-  const categoryTiles = [
-    { label: 'Male Wears', slug: 'male-wears', sub: 'Tees · Shirts · Sets', href: '/shop/category/male-wears', ...getCatMedia('male-wears', 'https://images.unsplash.com/photo-1617137968427-85924c800a22?q=80&w=800&auto=format&fit=crop') },
-    { label: 'Female Wears', slug: 'female-wears', sub: 'Dresses · Tops · Two-Piece', href: '/shop/category/female-wears', ...getCatMedia('female-wears', 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop') },
-    { label: 'Shoes', slug: 'shoes', sub: 'Heels · Sneakers · Loafers', href: '/shop/category/shoes', ...getCatMedia('shoes', 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=800&auto=format&fit=crop') },
-    { label: 'Bags & Accessories', slug: 'bags', sub: 'Handbags · Totes · Shades', href: '/shop/category/bags', ...getCatMedia('bags', 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=800&auto=format&fit=crop') },
-  ]
+  const categoryTiles = storeCategories.slice(0, 4).map((cat: any) => ({
+    label: cat.name,
+    slug: cat.slug,
+    sub: cat.description || `Explore ${cat.name}`,
+    href: `/shop/category/${cat.slug}`,
+    ...getCatMedia(cat.slug),
+  }))
 
   return (
     <div style={{ backgroundColor: '#FAF8F5' }}>
@@ -112,7 +118,17 @@ export default async function HomePage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {categoryTiles.map((cat, i) => (
             <Reveal key={cat.label} delay={i * 0.1}>
-              <Link href={cat.href} className="cat-tile" style={!cat.isVideo ? { backgroundImage: `url(${cat.url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}>
+              <Link
+                href={cat.href}
+                className="cat-tile"
+                style={
+                  !cat.isVideo && cat.url
+                    ? { backgroundImage: `url(${cat.url})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : !cat.isVideo
+                    ? { background: `linear-gradient(145deg, #1A1F26 0%, ${store.primary_color || '#2D1A22'} 100%)` }
+                    : {}
+                }
+              >
                 {cat.isVideo && (
                   <video src={cat.url} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover" style={{ zIndex: 0 }} />
                 )}
