@@ -49,6 +49,7 @@ export default async function AdminLayout({
             { href: '/admin/categories', label: '🗂 Categories' },
             { href: '/admin/orders', label: '📦 Orders' },
             { href: '/admin/hero', label: '✨ Hero Section' },
+            { href: '/admin/theme', label: '🎨 Appearance & Themes' },
             { href: '/admin/media-sliders', label: '🖼 Media Sliders' },
             { href: '/admin/footer', label: '📄 Footer' },
             { href: '/admin/customers', label: '👤 Customers' },

@@ -243,3 +243,33 @@ export async function getFooterSettings(storeId?: string): Promise<FooterSetting
   }
 }
 
+import {
+  DEFAULT_THEME_SETTINGS,
+  type ThemeSettings,
+} from '@/lib/theme-presets'
+
+export async function getThemeSettings(storeId?: string): Promise<ThemeSettings> {
+  try {
+    const row = storeId
+      ? await queryOne<{ value: Partial<ThemeSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'theme_settings' AND store_id = $1 LIMIT 1`,
+          [storeId]
+        )
+      : await queryOne<{ value: Partial<ThemeSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'theme_settings' LIMIT 1`
+        )
+    if (row?.value && typeof row.value === 'object') {
+      return {
+        ...DEFAULT_THEME_SETTINGS,
+        ...Object.fromEntries(
+          Object.entries(row.value).filter(([, v]) => typeof v === 'string' && v.trim() !== '')
+        ),
+      } as ThemeSettings
+    }
+    return DEFAULT_THEME_SETTINGS
+  } catch (err) {
+    console.error('Error fetching theme settings:', err)
+    return DEFAULT_THEME_SETTINGS
+  }
+}
+

@@ -34,25 +34,39 @@ export default async function StorefrontLayout({
 
   const { getCategories } = await import('@/lib/supabase/storefront')
   const { getCurrentStoreBasePath } = await import('@/lib/current-store')
-  const [categories, basePath] = await Promise.all([
+  const { getThemeSettings } = await import('@/lib/site-settings')
+  const { getRadiusPx } = await import('@/lib/theme-presets')
+  const [categories, basePath, theme] = await Promise.all([
     getCategories().catch(() => []),
     getCurrentStoreBasePath(),
+    getThemeSettings(store.id),
   ])
   const navCategories = categories.map((c: any) => ({ name: c.name, slug: c.slug }))
 
   return (
     <div
+      data-theme-layout={theme.layoutId}
+      data-theme-font={theme.fontStyle}
+      data-theme-radius={theme.radiusStyle}
       style={
         {
-          '--color-store-primary': store.primary_color || '#111827',
+          '--color-store-primary': theme.primaryColor || store.primary_color || '#E85D75',
+          '--color-store-accent': theme.accentColor,
+          '--color-store-bg': theme.backgroundColor,
+          '--color-store-surface': theme.surfaceColor,
+          '--color-store-text': theme.textColor,
+          '--color-store-dark': theme.darkBgColor,
+          '--store-radius': getRadiusPx(theme.radiusStyle),
+          backgroundColor: theme.backgroundColor,
+          color: theme.textColor,
         } as React.CSSProperties
       }
-      className="flex flex-col min-h-screen"
+      className="flex flex-col min-h-screen store-themed"
     >
       <Header
         storeName={store.name}
         logoUrl={store.logo_url}
-        primaryColor={store.primary_color || '#E85D75'}
+        primaryColor={theme.primaryColor || store.primary_color || '#E85D75'}
         categories={navCategories}
         basePath={basePath}
       />
