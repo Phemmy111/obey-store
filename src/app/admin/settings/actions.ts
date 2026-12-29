@@ -83,4 +83,71 @@ export async function saveBankDetails(details: BankDetails) {
   }
 }
 
+export interface StoreBrandingInput {
+  name: string
+  slug: string
+  tagline: string
+  logoUrl: string
+  primaryColor: string
+  whatsappNumber: string
+  email: string
+}
 
+export async function saveStoreBranding(input: StoreBrandingInput) {
+  try {
+    const store = await getCurrentAdminStore()
+    if (!store) return { success: false, error: 'Unauthorized: no store found for user' }
+
+    const name = input.name.trim()
+    const slug = input.slug
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48)
+
+    if (!name) return { success: false, error: 'Business name is required.' }
+    if (!slug || slug.length < 2) {
+      return { success: false, error: 'Subdomain must be at least 2 characters.' }
+    }
+
+    const reserved = new Set(['www', 'admin', 'api', 'app', 'onboarding', 'super-admin'])
+    if (reserved.has(slug)) {
+      return { success: false, error: `"${slug}" is reserved. Please choose another subdomain.` }
+    }
+
+    await query(
+      `UPDATE stores
+       SET name = $1,
+           slug = $2,
+           tagline = $3,
+           logo_url = $4,
+           primary_color = $5,
+           whatsapp_number = $6,
+           email = $7,
+           updated_at = NOW()
+       WHERE id = $8`,
+      [
+        name,
+        slug,
+        input.tagline.trim() || null,
+        input.logoUrl.trim() || null,
+        input.primaryColor.trim() || '#111827',
+        input.whatsappNumber.trim() || null,
+        input.email.trim() || null,
+        store.id,
+      ]
+    )
+
+    revalidatePath('/admin', 'layout')
+    revalidatePath('/admin/settings')
+    revalidatePath('/', 'layout')
+    return { success: true, slug }
+  } catch (err: any) {
+    if (err?.code === '23505') {
+      return { success: false, error: 'That subdomain is already taken. Try another one.' }
+    }
+    console.error('saveStoreBranding error:', err)
+    return { success: false, error: err.message || 'Unknown error' }
+  }
+}

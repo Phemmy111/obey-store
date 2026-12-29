@@ -45,7 +45,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="text"
               value={form.instagramHandle}
               onChange={e => handleChange('instagramHandle', e.target.value)}
-              placeholder="@bhettycollection_"
+              placeholder="@yourbusiness"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>
@@ -55,7 +55,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="url"
               value={form.instagramUrl}
               onChange={e => handleChange('instagramUrl', e.target.value)}
-              placeholder="https://www.instagram.com/..."
+              placeholder="https://www.instagram.com/yourbusiness"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>
@@ -66,7 +66,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="text"
               value={form.tiktokHandle}
               onChange={e => handleChange('tiktokHandle', e.target.value)}
-              placeholder="@preorderwithbhetty"
+              placeholder="@yourbusiness"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>
@@ -76,7 +76,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="url"
               value={form.tiktokUrl}
               onChange={e => handleChange('tiktokUrl', e.target.value)}
-              placeholder="https://www.tiktok.com/@..."
+              placeholder="https://www.tiktok.com/@yourbusiness"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>
@@ -93,7 +93,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="text"
               value={form.whatsappNumber}
               onChange={e => handleChange('whatsappNumber', e.target.value)}
-              placeholder="2349037403429"
+              placeholder="2348012345678"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>
@@ -103,7 +103,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="email"
               value={form.contactEmail}
               onChange={e => handleChange('contactEmail', e.target.value)}
-              placeholder="bhettycollection@gmail.com"
+              placeholder="hello@yourbusiness.com"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>
@@ -114,7 +114,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="text"
               value={form.phonePrimary}
               onChange={e => handleChange('phonePrimary', e.target.value)}
-              placeholder="09037403429"
+              placeholder="08012345678"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>
@@ -124,7 +124,7 @@ export function SiteSettingsClient({ initialSettings }: { initialSettings: SiteC
               type="text"
               value={form.phoneSecondary}
               onChange={e => handleChange('phoneSecondary', e.target.value)}
-              placeholder="09160271872"
+              placeholder="08098765432"
               className="w-full border border-[#E8E5DF] rounded-md p-2.5 text-sm focus:outline-none focus:border-[#B8882C]"
             />
           </div>

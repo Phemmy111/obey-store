@@ -12,21 +12,26 @@ export interface SiteContactSettings {
 }
 
 export const DEFAULT_SITE_CONTACT: SiteContactSettings = {
-  instagramUrl: 'https://www.instagram.com/bhettycollection_',
-  instagramHandle: '@bhettycollection_',
-  tiktokUrl: 'https://www.tiktok.com/@preorderwithbhetty?_r=1&_t=ZS-9CUWXnUoRHC',
-  tiktokHandle: '@preorderwithbhetty',
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '2349037403429',
-  phonePrimary: '09037403429',
-  phoneSecondary: '09160271872',
-  contactEmail: 'bhettycollection@gmail.com',
+  instagramUrl: '',
+  instagramHandle: '',
+  tiktokUrl: '',
+  tiktokHandle: '',
+  whatsappNumber: '',
+  phonePrimary: '',
+  phoneSecondary: '',
+  contactEmail: '',
 }
 
-export async function getSiteContactSettings(): Promise<SiteContactSettings> {
+export async function getSiteContactSettings(storeId?: string): Promise<SiteContactSettings> {
   try {
-    const row = await queryOne<{ value: Partial<SiteContactSettings> | null }>(
-      `SELECT value FROM settings WHERE key = 'site_contact' LIMIT 1`
-    )
+    const row = storeId
+      ? await queryOne<{ value: Partial<SiteContactSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'site_contact' AND store_id = $1 LIMIT 1`,
+          [storeId]
+        )
+      : await queryOne<{ value: Partial<SiteContactSettings> | null }>(
+          `SELECT value FROM settings WHERE key = 'site_contact' LIMIT 1`
+        )
     if (row?.value && typeof row.value === 'object') {
       return {
         ...DEFAULT_SITE_CONTACT,
@@ -56,11 +61,16 @@ export const DEFAULT_DELIVERY_RATES: DeliveryRate[] = [
   { state: 'Other States', feeKobo: 600000 },
 ]
 
-export async function getDeliveryRates(): Promise<DeliveryRate[]> {
+export async function getDeliveryRates(storeId?: string): Promise<DeliveryRate[]> {
   try {
-    const row = await queryOne<{ value: DeliveryRate[] | null }>(
-      `SELECT value FROM settings WHERE key = 'delivery_rates' LIMIT 1`
-    )
+    const row = storeId
+      ? await queryOne<{ value: DeliveryRate[] | null }>(
+          `SELECT value FROM settings WHERE key = 'delivery_rates' AND store_id = $1 LIMIT 1`,
+          [storeId]
+        )
+      : await queryOne<{ value: DeliveryRate[] | null }>(
+          `SELECT value FROM settings WHERE key = 'delivery_rates' LIMIT 1`
+        )
     const raw = typeof row?.value === 'string' ? JSON.parse(row.value) : row?.value
     if (Array.isArray(raw) && raw.length > 0) {
       return raw
@@ -83,16 +93,22 @@ export interface BankDetails {
 
 export const DEFAULT_BANK_DETAILS: BankDetails = {
   bankName: '',
-  accountName: 'Bhetty Collection',
+  accountName: '',
   accountNumber: '',
-  instructions: 'Please use your Order Reference as the transfer narration and send your payment receipt on WhatsApp.',
+  instructions:
+    'Please use your Order Reference as the transfer narration and send your payment receipt on WhatsApp.',
 }
 
-export async function getBankDetails(): Promise<BankDetails> {
+export async function getBankDetails(storeId?: string): Promise<BankDetails> {
   try {
-    const row = await queryOne<{ value: Partial<BankDetails> | null }>(
-      `SELECT value FROM settings WHERE key = 'bank_details' LIMIT 1`
-    )
+    const row = storeId
+      ? await queryOne<{ value: Partial<BankDetails> | null }>(
+          `SELECT value FROM settings WHERE key = 'bank_details' AND store_id = $1 LIMIT 1`,
+          [storeId]
+        )
+      : await queryOne<{ value: Partial<BankDetails> | null }>(
+          `SELECT value FROM settings WHERE key = 'bank_details' LIMIT 1`
+        )
     if (row?.value && typeof row.value === 'object') {
       return {
         bankName: row.value.bankName ?? DEFAULT_BANK_DETAILS.bankName,
@@ -107,5 +123,3 @@ export async function getBankDetails(): Promise<BankDetails> {
     return DEFAULT_BANK_DETAILS
   }
 }
-
-
