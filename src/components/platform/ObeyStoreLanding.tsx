@@ -115,11 +115,11 @@ export default function ObeyStoreLanding() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold">
-              Powered by the Bhetthy Collection template
+              See what your store will look like
             </h2>
             <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
-              Every Obey Store launches with a battle-tested, mobile-first
-              e-commerce layout designed to convert visitors into paying customers.
+              Every Obey Store launches with a clean, mobile-first e-commerce
+              design built to convert visitors into paying customers.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-neutral-800">
               <li>✓ Full Owner Dashboard (products, categories, orders, customers)</li>
@@ -127,12 +127,22 @@ export default function ObeyStoreLanding() {
               <li>✓ Instant subdomain on {ROOT_DOMAIN}</li>
               <li>✓ Bank transfer &amp; WhatsApp-ready checkout flow</li>
             </ul>
-            <Link
-              href="/sign-up"
-              className="inline-block mt-8 px-6 py-3 rounded-xl bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors"
-            >
-              Launch With This Template
-            </Link>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/sign-up"
+                className="inline-block px-6 py-3 rounded-xl bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors"
+              >
+                Launch Your Store
+              </Link>
+              <a
+                href="https://bhetthy-collection.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-6 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold hover:border-neutral-900 transition-colors"
+              >
+                View Live Example ↗
+              </a>
+            </div>
           </div>
 
           <div className="bg-neutral-900 text-white rounded-2xl p-8 border border-neutral-800 shadow-lg">
