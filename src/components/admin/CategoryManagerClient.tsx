@@ -85,17 +85,68 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-white">All Categories</h2>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
+        <h2 className="text-xl font-semibold text-gray-900">All Categories</h2>
         <button
           onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 bg-[#B8882C] text-white px-4 py-2 rounded hover:bg-[#a07626] transition-colors font-medium text-sm"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#B8882C] text-white px-4 py-2.5 rounded-lg hover:bg-[#a07626] transition-colors font-medium text-sm"
         >
           <Plus size={16} /> Add Category
         </button>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-x-auto border border-gray-100">
+      {/* Mobile card view */}
+      <div className="md:hidden space-y-3">
+        {categories.map((cat) => (
+          <div
+            key={cat.id}
+            className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 space-y-3"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-gray-900 break-words">{cat.name}</div>
+                <div className="text-xs text-gray-500 mt-0.5 break-all">/{cat.slug}</div>
+              </div>
+              <span
+                className={`shrink-0 px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                  cat.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                }`}
+              >
+                {cat.active ? 'Active' : 'Inactive'}
+              </span>
+            </div>
+
+            {cat.description && (
+              <p className="text-xs text-gray-600 leading-relaxed break-words">{cat.description}</p>
+            )}
+
+            <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => handleOpenModal(cat)}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors"
+              >
+                <Edit2 size={14} /> Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(cat.id)}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
+              >
+                <Trash2 size={14} /> Delete
+              </button>
+            </div>
+          </div>
+        ))}
+        {categories.length === 0 && (
+          <div className="bg-white rounded-lg border border-gray-100 px-4 py-8 text-center text-gray-500 text-sm">
+            No categories found. Create your first category to get started.
+          </div>
+        )}
+      </div>
+
+      {/* Desktop table view */}
+      <div className="hidden md:block bg-white rounded-lg shadow overflow-x-auto border border-gray-100">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
