@@ -3,15 +3,29 @@
 import { query } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { SiteContactSettings, DeliveryRate, BankDetails } from '@/lib/site-settings'
+import { getCurrentAdminStore } from '@/lib/current-store'
+
+async function upsertStoreSetting(storeId: string, key: string, value: unknown) {
+  const updated = await query(
+    `UPDATE settings SET value = $1::jsonb, updated_at = NOW()
+     WHERE key = $2 AND store_id = $3 RETURNING key`,
+    [JSON.stringify(value), key, storeId]
+  )
+  if (updated.length === 0) {
+    await query(
+      `INSERT INTO settings (store_id, key, value, updated_at)
+       VALUES ($1, $2, $3::jsonb, NOW())`,
+      [storeId, key, JSON.stringify(value)]
+    )
+  }
+}
 
 export async function saveSiteContactSettings(settings: SiteContactSettings) {
   try {
-    await query(
-      `INSERT INTO settings (key, value, updated_at)
-       VALUES ('site_contact', $1::jsonb, NOW())
-       ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()`,
-      [JSON.stringify(settings)]
-    )
+    const store = await getCurrentAdminStore()
+    if (!store) return { success: false, error: 'Unauthorized: no store found for user' }
+
+    await upsertStoreSetting(store.id, 'site_contact', settings)
 
     revalidatePath('/', 'layout')
     revalidatePath('/contact')
@@ -25,6 +39,9 @@ export async function saveSiteContactSettings(settings: SiteContactSettings) {
 
 export async function saveDeliveryRates(rates: DeliveryRate[]) {
   try {
+    const store = await getCurrentAdminStore()
+    if (!store) return { success: false, error: 'Unauthorized: no store found for user' }
+
     const cleaned = rates
       .map((r) => ({
         state: r.state.trim(),
@@ -32,12 +49,7 @@ export async function saveDeliveryRates(rates: DeliveryRate[]) {
       }))
       .filter((r) => r.state !== '')
 
-    await query(
-      `INSERT INTO settings (key, value, updated_at)
-       VALUES ('delivery_rates', $1::jsonb, NOW())
-       ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()`,
-      [JSON.stringify(cleaned)]
-    )
+    await upsertStoreSetting(store.id, 'delivery_rates', cleaned)
 
     revalidatePath('/admin/settings')
     revalidatePath('/admin/delivery')
@@ -51,17 +63,15 @@ export async function saveDeliveryRates(rates: DeliveryRate[]) {
 
 export async function saveBankDetails(details: BankDetails) {
   try {
-    await query(
-      `INSERT INTO settings (key, value, updated_at)
-       VALUES ('bank_details', $1::jsonb, NOW())
-       ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()`,
-      [JSON.stringify({
-        bankName: details.bankName.trim(),
-        accountName: details.accountName.trim(),
-        accountNumber: details.accountNumber.trim(),
-        instructions: details.instructions.trim(),
-      })]
-    )
+    const store = await getCurrentAdminStore()
+    if (!store) return { success: false, error: 'Unauthorized: no store found for user' }
+
+    await upsertStoreSetting(store.id, 'bank_details', {
+      bankName: details.bankName.trim(),
+      accountName: details.accountName.trim(),
+      accountNumber: details.accountNumber.trim(),
+      instructions: details.instructions.trim(),
+    })
 
     revalidatePath('/admin/settings')
     revalidatePath('/checkout')

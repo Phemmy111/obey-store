@@ -2,15 +2,19 @@
 
 import { query, queryOne } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
+import { getCurrentAdminStore } from '@/lib/current-store'
 
 export async function updateOrderStatus(orderId: string, status: string) {
+  const store = await getCurrentAdminStore()
+  if (!store) return { success: false, error: 'Unauthorized: no store found for user' }
+
   const order = await queryOne<{
     customer_email: string
     payment_reference: string
     shipping_address: { name?: string } | null
   }>(
-    'SELECT customer_email, payment_reference, shipping_address FROM orders WHERE id = $1 LIMIT 1',
-    [orderId]
+    'SELECT customer_email, payment_reference, shipping_address FROM orders WHERE id = $1 AND store_id = $2 LIMIT 1',
+    [orderId, store.id]
   )
 
   if (!order) return { success: false, error: 'Order not found' }
@@ -18,7 +22,10 @@ export async function updateOrderStatus(orderId: string, status: string) {
   const customerName = order.shipping_address?.name || order.customer_email
 
   try {
-    await query('UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2', [status, orderId])
+    await query(
+      'UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2 AND store_id = $3',
+      [status, orderId, store.id]
+    )
   } catch (error: any) {
     return { success: false, error: error.message }
   }
@@ -29,7 +36,7 @@ export async function updateOrderStatus(orderId: string, status: string) {
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
-        user: 'bhettycollection@gmail.com',
+        user: process.env.GMAIL_USER || 'bhettycollection@gmail.com',
         pass: process.env.GMAIL_APP_PASSWORD || ''
       }
     })
@@ -43,29 +50,34 @@ export async function updateOrderStatus(orderId: string, status: string) {
     }
 
     const message = statusMessages[status] || `Your order status has been updated to: ${status}.`
+    const brandName = store.name
+    const accent = store.primary_color || '#B8882C'
+    const whatsappLine = store.whatsapp_number
+      ? ` or WhatsApp us at ${store.whatsapp_number}`
+      : ''
 
     const html = `
       <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;background:#fff;color:#0D0D0D;border:1px solid #E8E5DF;">
         <div style="background:#0D0D0D;padding:32px 40px;text-align:center">
-          <h1 style="color:#B8882C;font-size:22px;margin:0;letter-spacing:0.06em">Bhetty Collection</h1>
+          <h1 style="color:${accent};font-size:22px;margin:0;letter-spacing:0.06em">${brandName}</h1>
         </div>
         <div style="padding:40px">
           <h2 style="font-size:20px;font-weight:700;margin:0 0 16px">Order Update</h2>
           <p style="color:#7A7069;margin:0 0 16px;font-size:16px;">Hi ${customerName},</p>
           <p style="color:#0D0D0D;margin:0 0 24px;font-size:16px;font-weight:bold;">${message}</p>
           <div style="background:#F5F4F0;border-radius:6px;padding:16px 20px;margin-bottom:24px">
-            <p style="margin:0;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#B8882C;font-weight:600">Order Reference</p>
+            <p style="margin:0;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:${accent};font-weight:600">Order Reference</p>
             <p style="margin:4px 0 0;font-family:monospace;font-size:14px;color:#0D0D0D">${order.payment_reference}</p>
           </div>
-          <p style="margin:32px 0 0;font-size:13px;color:#7A7069">For any enquiries, reply to this email or WhatsApp us at +234 903 740 3429.</p>
+          <p style="margin:32px 0 0;font-size:13px;color:#7A7069">For any enquiries, reply to this email${whatsappLine}.</p>
         </div>
       </div>
     `
 
     await transporter.sendMail({
-      from: '"The Jeweller\'s Hub" <bhettycollection@gmail.com>',
+      from: `"${brandName}" <${process.env.GMAIL_USER || 'bhettycollection@gmail.com'}>`,
       to: order.customer_email,
-      subject: `Order Update (${status.toUpperCase()}) — Bhetty Collection`,
+      subject: `Order Update (${status.toUpperCase()}) — ${brandName}`,
       html,
     })
   } catch (err) {
@@ -77,9 +89,12 @@ export async function updateOrderStatus(orderId: string, status: string) {
 }
 
 export async function confirmDirectTransferPayment(orderId: string) {
+  const store = await getCurrentAdminStore()
+  if (!store) return { success: false, error: 'Unauthorized: no store found for user' }
+
   const order = await queryOne<{ id: string; status: string }>(
-    'SELECT id, status FROM orders WHERE id = $1 LIMIT 1',
-    [orderId]
+    'SELECT id, status FROM orders WHERE id = $1 AND store_id = $2 LIMIT 1',
+    [orderId, store.id]
   )
 
   if (!order) return { success: false, error: 'Order not found' }
@@ -87,8 +102,8 @@ export async function confirmDirectTransferPayment(orderId: string) {
 
   try {
     await query(
-      `UPDATE orders SET status = 'paid', updated_at = NOW() WHERE id = $1`,
-      [orderId]
+      `UPDATE orders SET status = 'paid', updated_at = NOW() WHERE id = $1 AND store_id = $2`,
+      [orderId, store.id]
     )
 
     const items = await query<{ product_id: string | null; quantity: number }>(
@@ -98,8 +113,8 @@ export async function confirmDirectTransferPayment(orderId: string) {
     for (const item of items) {
       if (!item?.product_id) continue
       await query(
-        'UPDATE products SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - $1) WHERE id = $2',
-        [Number(item.quantity) || 1, item.product_id]
+        'UPDATE products SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - $1) WHERE id = $2 AND store_id = $3',
+        [Number(item.quantity) || 1, item.product_id, store.id]
       )
     }
   } catch (error: any) {
