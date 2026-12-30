@@ -1,7 +1,8 @@
 import CheckoutClient from './CheckoutClient'
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
-import { getDeliveryRates } from '@/lib/site-settings'
+import { getDeliveryRates, getSiteContactSettings } from '@/lib/site-settings'
+import { getCurrentStorefront, getCurrentStoreBasePath } from '@/lib/current-store'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,21 @@ export default async function CheckoutPage() {
     redirect('/sign-in?redirect_url=/checkout')
   }
 
-  const deliveryRates = await getDeliveryRates()
+  const [store, basePath] = await Promise.all([
+    getCurrentStorefront(),
+    getCurrentStoreBasePath(),
+  ])
+  const [deliveryRates, contact] = await Promise.all([
+    getDeliveryRates(store?.id),
+    getSiteContactSettings(store?.id),
+  ])
+  const whatsappNumber = (store?.whatsapp_number || contact.whatsappNumber || '').replace(/[^0-9]/g, '')
 
-  return <CheckoutClient deliveryRates={deliveryRates} />
+  return (
+    <CheckoutClient
+      deliveryRates={deliveryRates}
+      whatsappNumber={whatsappNumber}
+      basePath={basePath}
+    />
+  )
 }

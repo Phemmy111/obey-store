@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, ShoppingBag, Play, Heart } from 'lucide-react'
 import { toggleWishlist } from '@/app/actions/wishlist'
 
-export default function ProductDetailClient({ product, relatedProducts, basePath = '' }: { product: any, relatedProducts: any[], basePath?: string }) {
+export default function ProductDetailClient({ product, relatedProducts, basePath = '', whatsappNumber = '' }: { product: any, relatedProducts: any[], basePath?: string, whatsappNumber?: string }) {
   const { addItem } = useCartStore()
   const router = useRouter()
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
@@ -79,7 +79,7 @@ export default function ProductDetailClient({ product, relatedProducts, basePath
     setTimeout(() => setAddedToCart(false), 2500)
   }
 
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '2349037403429'
+  const whatsapp = whatsappNumber || (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '')
   const waMsg = encodeURIComponent('Hi! I am interested in: ' + product.name + (selectedSize ? ' (Size: ' + selectedSize + ')' : '') + (selectedColor ? ' (Colour: ' + selectedColor.name + ')' : '') + '\n\nLink: ' + (typeof window !== 'undefined' ? window.location.href : ''))
 
   return (

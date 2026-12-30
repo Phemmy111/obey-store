@@ -129,14 +129,18 @@ export async function confirmDirectTransferPayment(orderId: string) {
 }
 
 export async function expireStalePendingOrders() {
+  const store = await getCurrentAdminStore()
+  if (!store) return { success: false, error: 'Unauthorized: no store found for user' }
   try {
     const expired = await query<{ id: string }>(
       `UPDATE orders
        SET status = 'cancelled', updated_at = NOW()
-       WHERE status = 'pending'
+       WHERE store_id = $1
+         AND status = 'pending'
          AND payment_reference LIKE 'BT-%'
          AND created_at < NOW() - INTERVAL '48 hours'
-       RETURNING id`
+       RETURNING id`,
+      [store.id]
     )
     revalidatePath('/admin/orders')
     return { success: true, count: expired.length }

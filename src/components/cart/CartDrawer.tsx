@@ -180,7 +180,7 @@ export function CartDrawer() {
               Checkout Securely — {formatPrice(subtotal)}
             </Link>
             <p style={{ textAlign: 'center', fontSize: '0.65rem', color: '#7A7069', marginTop: '10px' }}>
-              Secured by Paystack
+              Pay via Direct Bank Transfer on WhatsApp
             </p>
           </div>
         )}

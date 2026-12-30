@@ -14,7 +14,15 @@ declare global {
   }
 }
 
-export default function CheckoutClient({ deliveryRates = DEFAULT_DELIVERY_RATES }: { deliveryRates?: DeliveryRate[] }) {
+export default function CheckoutClient({
+  deliveryRates = DEFAULT_DELIVERY_RATES,
+  whatsappNumber = '',
+  basePath = '',
+}: {
+  deliveryRates?: DeliveryRate[]
+  whatsappNumber?: string
+  basePath?: string
+}) {
   const rates = deliveryRates.length > 0 ? deliveryRates : DEFAULT_DELIVERY_RATES
   const { items, clearCart } = useCartStore()
   const [mounted, setMounted] = useState(false)
@@ -242,45 +250,7 @@ export default function CheckoutClient({ deliveryRates = DEFAULT_DELIVERY_RATES 
               </div>
             )}
 
-            {/* Pay button */}
-            <button
-              type="submit"
-              disabled={isProcessing}
-              style={{
-                width: '100%',
-                padding: '1.1rem',
-                backgroundColor: isProcessing ? '#A07020' : '#B8882C',
-                color: '#fff',
-                border: 'none',
-                fontWeight: 700,
-                fontSize: '0.85rem',
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                cursor: isProcessing ? 'not-allowed' : 'pointer',
-                transition: 'background-color 0.2s',
-                borderRadius: '2px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-              }}
-            >
-              {isProcessing ? (
-                <>
-                  <span style={{ display: 'inline-block', width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.4)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
-                  Processing…
-                </>
-              ) : (
-                'Pay ' + formatPrice(total) + ' Securely (Paystack)'
-              )}
-            </button>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '14px 0' }}>
-              <div style={{ flex: 1, height: '1px', backgroundColor: '#E8E5DF' }} />
-              <span style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#7A7069' }}>OR</span>
-              <div style={{ flex: 1, height: '1px', backgroundColor: '#E8E5DF' }} />
-            </div>
-
+            {/* Direct Transfer (WhatsApp) checkout button */}
             <button
               type="button"
               disabled={isProcessing}
@@ -316,7 +286,12 @@ export default function CheckoutClient({ deliveryRates = DEFAULT_DELIVERY_RATES 
                     return
                   }
 
-                  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '2349037403429'
+                  const whatsapp = whatsappNumber || (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '')
+                  if (!whatsapp) {
+                    setError('This store has not configured a WhatsApp number yet. Please contact the store owner.')
+                    setIsProcessing(false)
+                    return
+                  }
                   const itemLines = items.map((i: CartItem, idx: number) => {
                     const variant = [i.size ? `Size: ${i.size}` : '', i.color ? `Colour: ${i.color}` : ''].filter(Boolean).join(', ')
                     return `${idx + 1}. ${i.name}${variant ? ` (${variant})` : ''} × ${i.quantity} — ${formatPrice(i.priceKobo * i.quantity)}`
@@ -353,7 +328,7 @@ export default function CheckoutClient({ deliveryRates = DEFAULT_DELIVERY_RATES 
 
                   window.open(waUrl, '_blank', 'noopener,noreferrer')
                   clearCart()
-                  router.push(`/order-confirmed?ref=${res.reference}&method=transfer`)
+                  router.push(`${basePath}/order-confirmed?ref=${res.reference}&method=transfer`)
                 } catch (err: any) {
                   setError(err.message || 'Something went wrong. Please try again.')
                   setIsProcessing(false)
@@ -382,7 +357,7 @@ export default function CheckoutClient({ deliveryRates = DEFAULT_DELIVERY_RATES 
             </button>
 
             <p style={{ textAlign: 'center', fontSize: '0.7rem', color: '#7A7069', marginTop: '12px' }}>
-              Secured by Paystack or complete your bank transfer directly with our team on WhatsApp
+              Complete your bank transfer directly with our team on WhatsApp
             </p>
 
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>

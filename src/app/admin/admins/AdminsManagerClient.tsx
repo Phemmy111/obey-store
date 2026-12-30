@@ -4,12 +4,16 @@ import { useState } from 'react'
 import { addAdmin, removeAdmin } from './actions'
 import { Trash2 } from 'lucide-react'
 
-export function AdminsManagerClient({ initialAdmins }: { initialAdmins: any[] }) {
+export function AdminsManagerClient({
+  ownerEmail,
+  initialAdmins,
+}: {
+  ownerEmail: string
+  initialAdmins: any[]
+}) {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-
-  const SUPER_ADMINS = ['femiadeleke2020@gmail.com']
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -31,12 +35,16 @@ export function AdminsManagerClient({ initialAdmins }: { initialAdmins: any[] })
     if (!res.success) alert(res.error)
   }
 
+  const extraAdmins = initialAdmins.filter(
+    (admin) => admin.email?.toLowerCase() !== ownerEmail?.toLowerCase()
+  )
+
   return (
     <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-display font-bold text-[#0D0D0D] mb-2">Manage Admins</h1>
-          <p style={{ color: '#7A7069' }} className="text-sm">Super admins can grant other users access to the admin dashboard.</p>
+          <p style={{ color: '#7A7069' }} className="text-sm">Add team members who can help manage your store dashboard.</p>
         </div>
       </div>
 
@@ -79,18 +87,18 @@ export function AdminsManagerClient({ initialAdmins }: { initialAdmins: any[] })
               </tr>
             </thead>
             <tbody className="divide-y divide-[rgba(13,13,13,0.08)] bg-white">
-              {SUPER_ADMINS.map(sa => (
-                <tr key={sa} className="hover:bg-[#F9F8F6] transition-colors">
-                  <td className="px-6 py-4 text-sm font-medium">{sa}</td>
+              {ownerEmail && (
+                <tr key={ownerEmail} className="hover:bg-[#F9F8F6] transition-colors">
+                  <td className="px-6 py-4 text-sm font-medium">{ownerEmail}</td>
                   <td className="px-6 py-4 text-right">
                     <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-[#0D0D0D] text-white uppercase">
-                      Super Admin
+                      Owner
                     </span>
                   </td>
                   <td className="px-6 py-4"></td>
                 </tr>
-              ))}
-              {initialAdmins.map((admin) => (
+              )}
+              {extraAdmins.map((admin) => (
                 <tr key={admin.id} className="hover:bg-[#F9F8F6] transition-colors">
                   <td className="px-6 py-4 text-sm font-medium">{admin.email}</td>
                   <td className="px-6 py-4 text-right">
@@ -108,9 +116,9 @@ export function AdminsManagerClient({ initialAdmins }: { initialAdmins: any[] })
             </tbody>
           </table>
         </div>
-        {initialAdmins.length === 0 && (
+        {extraAdmins.length === 0 && (
           <div className="p-12 text-center text-[#7A7069] text-sm">
-            No regular admins added yet.
+            No additional admins added yet.
           </div>
         )}
       </div>

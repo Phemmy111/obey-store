@@ -1,27 +1,48 @@
 'use server'
 
 import { query } from '@/lib/db'
+import { getCurrentAdminStore } from '@/lib/current-store'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 
 const SUPER_ADMINS = ['femiadeleke2020@gmail.com']
 
-async function verifySuperAdmin() {
+async function verifyStoreAdminManager() {
   const { userId } = await auth()
   if (!userId) throw new Error('Unauthorized')
-  const user = await currentUser()
+  const [user, store] = await Promise.all([currentUser(), getCurrentAdminStore()])
+  if (!store) throw new Error('Store not found.')
   const email = user?.emailAddresses?.[0]?.emailAddress?.toLowerCase()
-  if (!email || !SUPER_ADMINS.includes(email)) throw new Error('Only super admins can manage other admins.')
+  const isOwner = store.owner_user_id === userId || (email && store.email?.toLowerCase() === email)
+  const isSuper = Boolean(email && SUPER_ADMINS.includes(email))
+  if (!isOwner && !isSuper) {
+    throw new Error('Only the store owner can manage store admins.')
+  }
+  return { store, email }
 }
 
 export async function getAdmins() {
-  return await query('SELECT * FROM admins ORDER BY created_at DESC')
+  const store = await getCurrentAdminStore()
+  if (!store) return []
+  try {
+    return await query(
+      'SELECT * FROM admins WHERE store_id = $1 ORDER BY created_at DESC',
+      [store.id]
+    )
+  } catch {
+    return []
+  }
 }
 
 export async function addAdmin(email: string) {
   try {
-    await verifySuperAdmin()
-    await query('INSERT INTO admins (email) VALUES ($1)', [email.toLowerCase()])
+    const { store } = await verifyStoreAdminManager()
+    const cleanEmail = email.trim().toLowerCase()
+    if (!cleanEmail) return { success: false, error: 'Email is required.' }
+    await query(
+      'INSERT INTO admins (email, store_id) VALUES ($1, $2)',
+      [cleanEmail, store.id]
+    )
     revalidatePath('/admin/admins')
     return { success: true }
   } catch (err: any) {
@@ -31,8 +52,11 @@ export async function addAdmin(email: string) {
 
 export async function removeAdmin(email: string) {
   try {
-    await verifySuperAdmin()
-    await query('DELETE FROM admins WHERE email = $1', [email.toLowerCase()])
+    const { store } = await verifyStoreAdminManager()
+    await query(
+      'DELETE FROM admins WHERE email = $1 AND store_id = $2',
+      [email.trim().toLowerCase(), store.id]
+    )
     revalidatePath('/admin/admins')
     return { success: true }
   } catch (err: any) {

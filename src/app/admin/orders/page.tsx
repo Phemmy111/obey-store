@@ -1,4 +1,5 @@
 import { query } from '@/lib/db'
+import { getCurrentAdminStore } from '@/lib/current-store'
 import { formatPrice } from '@/lib/utils'
 import { Search, Eye } from 'lucide-react'
 import { StatusSelect } from './StatusSelect'
@@ -7,7 +8,8 @@ import { ConfirmPaymentButton, ExpireStaleButton } from './OrderActionsClient'
 // Revalidate this page every 0 seconds (always fresh)
 export const revalidate = 0
 
-async function getOrders() {
+async function getOrders(storeId?: string) {
+  if (!storeId) return []
   try {
     return await query<Record<string, any>>(
       `SELECT o.*,
@@ -17,7 +19,9 @@ async function getOrders() {
           '[]'::json
         ) AS order_items
        FROM orders o
-       ORDER BY o.created_at DESC`
+       WHERE o.store_id = $1
+       ORDER BY o.created_at DESC`,
+      [storeId]
     )
   } catch (error) {
     console.error('Error fetching orders:', error)
@@ -26,7 +30,8 @@ async function getOrders() {
 }
 
 export default async function OrdersPage() {
-  const orders = await getOrders()
+  const store = await getCurrentAdminStore()
+  const orders = await getOrders(store?.id)
 
   return (
     <div className="max-w-6xl mx-auto">
