@@ -29,7 +29,9 @@ export function ObeyChatWidget({
 
   const isEmbeddableChatUrl =
     Boolean(chatWidgetUrl) &&
-    !/\/integrations\/obey-store\/sso|\/control-room/i.test(chatWidgetUrl || '')
+    !/\/integrations\/obey-store\/sso|\/control-room|\/onboarding|\/login|\/register/i.test(
+      chatWidgetUrl || ''
+    )
 
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">

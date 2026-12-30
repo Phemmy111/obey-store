@@ -71,7 +71,8 @@ export async function connectObeyBusiness(
       const data = await res.json().catch(() => ({}))
       workspaceSlug = data.workspaceSlug || workspaceSlug
       workspaceId = data.workspaceId || workspaceId
-      chatWidgetUrl = data.chatWidgetUrl || chatWidgetUrl
+      chatWidgetUrl =
+        data.chatWidgetUrl === undefined ? chatWidgetUrl : (data.chatWidgetUrl || null)
     }
 
     const saved: ObeyBusinessIntegrationSettings = {
