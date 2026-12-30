@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Menu, X } from 'lucide-react'
+import { LogOut, Menu, X } from 'lucide-react'
+import { SignOutButton } from '@clerk/nextjs'
 import { usePathname } from 'next/navigation'
 
 export default function AdminMobileNav({
@@ -88,6 +89,15 @@ export default function AdminMobileNav({
               >
                 ← Obey Store Home
               </Link>
+              <SignOutButton redirectUrl="/">
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full flex items-center gap-2 text-xs text-red-400 hover:text-red-300 transition-colors pt-1 cursor-pointer"
+                >
+                  <LogOut size={13} /> Sign Out
+                </button>
+              </SignOutButton>
             </div>
           </aside>
         </div>

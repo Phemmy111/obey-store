@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
 import { auth, currentUser } from '@clerk/nextjs/server'
+import { SignOutButton, UserButton } from '@clerk/nextjs'
+import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { getCurrentAdminStore } from '@/lib/current-store'
 
@@ -84,6 +86,14 @@ export default async function AdminLayout({
           >
             ← Obey Store Home
           </Link>
+          <SignOutButton redirectUrl="/">
+            <button
+              type="button"
+              className="w-full flex items-center gap-2 text-xs text-red-400 hover:text-red-300 transition-colors pt-1 cursor-pointer"
+            >
+              <LogOut size={13} /> Sign Out
+            </button>
+          </SignOutButton>
         </div>
       </aside>
 
@@ -98,6 +108,9 @@ export default async function AdminLayout({
               storeDomain={storeDisplayHost}
             />
             <span className="text-sm text-[var(--color-muted)] font-medium">Admin Dashboard</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <UserButton />
           </div>
         </header>
         <main className="flex-1 overflow-y-auto">{children}</main>
