@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { query } from '@/lib/db'
 import { getCurrentAdminStore } from '@/lib/current-store'
 import {
@@ -67,6 +67,7 @@ export async function saveThemeSettings(input: Partial<ThemeSettings>) {
       store.id,
     ])
 
+    revalidateTag(`store:${store.id}`)
     revalidatePath('/admin/theme')
     revalidatePath('/')
     revalidatePath('/shop')
