@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, ShieldCheck, Sparkles, Truck } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import { QuickAddButton } from './QuickAddButton'
+import { MinimalHero } from './MinimalHero'
 import type { TemplateHomeProps } from './types'
 
 function getProductImage(product: any): string | undefined {
@@ -19,14 +20,6 @@ export default function MinimalHome({
   products,
   basePath,
 }: TemplateHomeProps) {
-  const headline = (heroSettings.headline || `Objects made for\neveryday clarity.`).replace(/\*/g, '')
-  const subtext =
-    heroSettings.subtext ||
-    store.tagline ||
-    `Thoughtfully selected essentials from ${store.name} — stripped of excess, built to last.`
-  const ctaLabel = heroSettings.ctaLabel || 'Shop Collection'
-  const ctaHref = `${basePath}${heroSettings.ctaHref || '/shop'}`
-
   const featured = products[0]
   const featuredImg = getProductImage(featured)
   const spotlight = products[1]
@@ -36,97 +29,18 @@ export default function MinimalHome({
 
   return (
     <div style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}>
-      {/* ── Hero: Asymmetric Swiss Grid ── */}
-      <section className="border-b border-black/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 md:py-20 lg:py-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-7">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] opacity-70">
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: theme.accentColor }}
-              />
-              <span>{heroSettings.eyebrow || `${store.name} · New Season`}</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.04] whitespace-pre-line">
-              {headline}
-            </h1>
-
-            <p className="text-base sm:text-[17px] opacity-65 max-w-md leading-relaxed font-normal">
-              {subtext}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href={ctaHref}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
-                style={{ backgroundColor: theme.primaryColor }}
-              >
-                <span>{ctaLabel}</span>
-                <ArrowRight size={15} />
-              </Link>
-              <Link
-                href={`${basePath}/shop`}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-medium border border-black/15 hover:border-black/40 transition-colors"
-              >
-                <span>All Products</span>
-                <span className="text-xs opacity-50">({products.length})</span>
-              </Link>
-            </div>
-
-            <div className="pt-4 border-t border-black/10 flex flex-wrap gap-x-8 gap-y-2 text-xs opacity-60">
-              <span>{products.length > 0 ? `${products.length}+ Curated Items` : 'Curated Catalog'}</span>
-              <span>{categories.length > 0 ? `${categories.length} Categories` : 'Direct Checkout'}</span>
-              <span>Nationwide Delivery</span>
-            </div>
-          </div>
-
-          {/* Right Featured Frame */}
-          <div className="lg:col-span-6">
-            <div
-              className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] rounded-2xl overflow-hidden border border-black/10 group"
-              style={{ backgroundColor: theme.surfaceColor }}
-            >
-              {featuredImg ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={featuredImg}
-                  alt={featured?.name || store.name}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-10 text-center opacity-40">
-                  <p className="text-3xl sm:text-4xl font-semibold tracking-tight">{store.name}</p>
-                  <p className="text-[11px] uppercase tracking-[0.25em] mt-3">Modern Minimal</p>
-                </div>
-              )}
-
-              {featured && (
-                <Link
-                  href={`${basePath}/shop/${featured.slug}`}
-                  className="absolute bottom-4 left-4 right-4 sm:left-5 sm:right-5 rounded-xl border border-black/10 px-4 py-3.5 flex items-center justify-between gap-4 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.88)', color: '#111111' }}
-                >
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black/50">
-                      Featured
-                    </p>
-                    <p className="text-sm font-medium truncate">{featured.name}</p>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-sm font-semibold tabular-nums">
-                      {formatPrice(featured.price_kobo)}
-                    </span>
-                    <span className="w-8 h-8 rounded-full border border-black/15 flex items-center justify-center">
-                      <ArrowUpRight size={14} />
-                    </span>
-                  </div>
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ── Hero: Asymmetric Swiss Grid (supports configured heroSettings.slides) ── */}
+      <MinimalHero
+        storeName={store.name}
+        tagline={store.tagline}
+        theme={theme}
+        heroSettings={heroSettings}
+        featured={featured}
+        featuredImg={featuredImg}
+        productCount={products.length}
+        categoryCount={categories.length}
+        basePath={basePath}
+      />
 
       {/* ── Minimal Value Strip ── */}
       <section className="border-b border-black/10" style={{ backgroundColor: theme.surfaceColor }}>
