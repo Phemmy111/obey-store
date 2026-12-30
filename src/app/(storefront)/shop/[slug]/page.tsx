@@ -5,7 +5,7 @@ import { query } from '@/lib/db'
 import ProductReviews from '@/components/product/ProductReviews'
 import { getCurrentStoreBasePath } from '@/lib/current-store'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

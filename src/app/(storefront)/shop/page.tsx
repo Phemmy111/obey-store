@@ -7,7 +7,7 @@ import { ProductCardActions } from '@/components/product/ProductCardActions'
 import { getCurrentStoreBasePath } from '@/lib/current-store'
 import { ArrowLeft } from 'lucide-react'
 
-export const revalidate = 60 // Revalidate every minute
+export const dynamic = 'force-dynamic'
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams
