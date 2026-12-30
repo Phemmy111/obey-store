@@ -94,8 +94,41 @@ export function MinimalHero({
   const next = () => setActive((i) => (i + 1) % totalSlides)
 
   return (
-    <section className="border-b border-black/10">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 md:py-20 lg:py-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <section
+      className="relative overflow-hidden border-b border-black/10"
+      style={{ backgroundColor: theme.backgroundColor }}
+    >
+      {/* Subtle architectural grid overlay that fades toward the edges */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(0,0,0,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.045) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+          maskImage: 'radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%)',
+        }}
+      />
+
+      {/* Soft theme-tinted ambient glows for depth even without media slides */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -left-24 h-[420px] w-[420px] rounded-full blur-3xl opacity-25"
+        style={{
+          background: `radial-gradient(circle, ${theme.accentColor} 0%, transparent 70%)`,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-36 right-[8%] h-[460px] w-[460px] rounded-full blur-3xl opacity-20"
+        style={{
+          background: `radial-gradient(circle, ${theme.primaryColor} 0%, transparent 70%)`,
+        }}
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-12 md:py-20 lg:py-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <div className="lg:col-span-6 space-y-7">
           <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] opacity-70">
             <span
@@ -223,9 +256,32 @@ export function MinimalHero({
                 className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-10 text-center opacity-40">
-                <p className="text-3xl sm:text-4xl font-semibold tracking-tight">{storeName}</p>
-                <p className="text-[11px] uppercase tracking-[0.25em] mt-3">Modern Minimal</p>
+              <div
+                className="relative w-full h-full flex flex-col items-center justify-center p-10 text-center overflow-hidden"
+                style={{
+                  background: `radial-gradient(circle at 30% 25%, ${theme.accentColor}22 0%, transparent 55%), radial-gradient(circle at 75% 80%, ${theme.primaryColor}20 0%, transparent 60%), ${theme.surfaceColor}`,
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute w-72 h-72 rounded-full border border-black/10"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute w-52 h-52 rounded-full border border-black/10"
+                />
+                <div
+                  className="relative z-10 w-20 h-20 rounded-2xl flex items-center justify-center text-white text-3xl font-semibold shadow-sm mb-5"
+                  style={{ backgroundColor: theme.primaryColor }}
+                >
+                  {storeName.charAt(0).toUpperCase()}
+                </div>
+                <p className="relative z-10 text-2xl sm:text-3xl font-semibold tracking-tight">
+                  {storeName}
+                </p>
+                <p className="relative z-10 text-[11px] font-medium uppercase tracking-[0.26em] opacity-50 mt-2.5">
+                  Curated Collection
+                </p>
               </div>
             )}
 
