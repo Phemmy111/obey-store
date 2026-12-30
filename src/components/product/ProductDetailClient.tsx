@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, ShoppingBag, Play, Heart } from 'lucide-react'
 import { toggleWishlist } from '@/app/actions/wishlist'
 
-export default function ProductDetailClient({ product, relatedProducts }: { product: any, relatedProducts: any[] }) {
+export default function ProductDetailClient({ product, relatedProducts, basePath = '' }: { product: any, relatedProducts: any[], basePath?: string }) {
   const { addItem } = useCartStore()
   const router = useRouter()
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
@@ -89,13 +89,13 @@ export default function ProductDetailClient({ product, relatedProducts }: { prod
 
         {/* Breadcrumb */}
         <nav style={{ fontSize: '0.72rem', fontWeight: 500, letterSpacing: '0.06em', color: '#7A7069', marginBottom: '3rem', textTransform: 'uppercase' }}>
-          <Link href="/" style={{ transition: 'color 0.2s' }} className="hover:text-[#0D0D0D]">Home</Link>
+          <Link href={basePath || '/'} style={{ transition: 'color 0.2s' }} className="hover:text-[#0D0D0D]">Home</Link>
           <span style={{ margin: '0 0.6rem', color: '#C4BCB4' }}>/</span>
-          <Link href="/shop" style={{ transition: 'color 0.2s' }} className="hover:text-[#0D0D0D]">Shop</Link>
+          <Link href={`${basePath}/shop`} style={{ transition: 'color 0.2s' }} className="hover:text-[#0D0D0D]">Shop</Link>
           {product.categories && (
             <>
               <span style={{ margin: '0 0.6rem', color: '#C4BCB4' }}>/</span>
-              <Link href={'/shop/category/' + product.categories.slug} style={{ transition: 'color 0.2s' }} className="hover:text-[#0D0D0D]">
+              <Link href={`${basePath}/shop/category/${product.categories.slug}`} style={{ transition: 'color 0.2s' }} className="hover:text-[#0D0D0D]">
                 {product.categories.name}
               </Link>
             </>
@@ -542,7 +542,7 @@ export default function ProductDetailClient({ product, relatedProducts }: { prod
               {relatedProducts.map((rel: any) => {
                 const relPrimary = rel.product_images?.find((img: any) => img.is_primary) || rel.product_images?.[0]
                 return (
-                  <Link key={rel.id} href={'/shop/' + rel.slug} style={{ display: 'block' }} className="group">
+                  <Link key={rel.id} href={`${basePath}/shop/${rel.slug}`} style={{ display: 'block' }} className="group">
                     <div style={{ position: 'relative', width: '100%', aspectRatio: '3/4', backgroundColor: '#E8E5DF', overflow: 'hidden', marginBottom: '1rem' }}>
                       {relPrimary ? (
                         // eslint-disable-next-line @next/next/no-img-element

@@ -3,12 +3,16 @@ import { notFound } from 'next/navigation'
 import ProductDetailClient from '@/components/product/ProductDetailClient'
 import { query } from '@/lib/db'
 import ProductReviews from '@/components/product/ProductReviews'
+import { getCurrentStoreBasePath } from '@/lib/current-store'
 
 export const revalidate = 60
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const [product, basePath] = await Promise.all([
+    getProductBySlug(slug),
+    getCurrentStoreBasePath(),
+  ])
 
   if (!product) notFound()
 
@@ -21,7 +25,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <ProductDetailClient product={product} relatedProducts={relatedProducts} />
+      <ProductDetailClient product={product} relatedProducts={relatedProducts} basePath={basePath} />
       <ProductReviews reviews={reviews || []} productId={product.id} />
     </>
   )
