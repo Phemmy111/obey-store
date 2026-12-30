@@ -113,42 +113,96 @@ export default function MinimalHome({
 
           {visualCategories.length > 0 && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-3">
-              {visualCategories.map((cat, idx) => (
-                <Link
-                  key={cat.slug}
-                  href={`${basePath}/shop/category/${cat.slug}`}
-                  className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-black/10 flex flex-col justify-end p-4"
-                  style={{ backgroundColor: theme.surfaceColor }}
-                >
-                  {cat.mediaUrl && !cat.isVideo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={cat.mediaUrl}
-                      alt={cat.name}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : null}
-                  {cat.mediaUrl && !cat.isVideo ? (
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
-                  ) : null}
-                  <div
-                    className={`relative z-10 flex items-center justify-between gap-2 ${
-                      cat.mediaUrl && !cat.isVideo ? 'text-white' : ''
-                    }`}
+              {visualCategories.map((cat, idx) => {
+                const hasImage = Boolean(cat.mediaUrl && !cat.isVideo)
+                const fallbackGradients = [
+                  `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.primaryColor}14 100%)`,
+                  `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.accentColor}18 100%)`,
+                  `linear-gradient(145deg, ${theme.primaryColor}0E 0%, ${theme.surfaceColor} 65%, ${theme.accentColor}14 100%)`,
+                  `linear-gradient(145deg, ${theme.accentColor}12 0%, ${theme.surfaceColor} 60%, ${theme.primaryColor}14 100%)`,
+                ]
+                return (
+                  <Link
+                    key={cat.slug}
+                    href={`${basePath}/shop/category/${cat.slug}`}
+                    className="group relative aspect-[4/3] sm:aspect-[5/4] rounded-2xl overflow-hidden border border-black/10 p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    style={{
+                      background: hasImage
+                        ? theme.surfaceColor
+                        : fallbackGradients[idx % fallbackGradients.length],
+                    }}
                   >
-                    <div>
-                      <p className="text-[10px] font-medium uppercase tracking-[0.18em] opacity-65">
+                    {hasImage ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={cat.mediaUrl}
+                          alt={cat.name}
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
+                      </>
+                    ) : (
+                      <>
+                        {/* Subtle watermark index for polished no-image cards */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none select-none absolute -bottom-3 -right-1 text-[5rem] sm:text-[5.5rem] font-semibold leading-none tracking-tighter opacity-[0.06] transition-transform duration-500 group-hover:scale-105"
+                        >
+                          0{idx + 1}
+                        </span>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl opacity-30 transition-opacity duration-300 group-hover:opacity-50"
+                          style={{
+                            backgroundColor: idx % 2 === 0 ? theme.primaryColor : theme.accentColor,
+                          }}
+                        />
+                      </>
+                    )}
+
+                    {/* Top row: index badge + arrow circle */}
+                    <div
+                      className={`relative z-10 flex items-center justify-between ${
+                        hasImage ? 'text-white' : ''
+                      }`}
+                    >
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-full border ${
+                          hasImage
+                            ? 'border-white/25 bg-black/25 backdrop-blur-sm text-white/90'
+                            : 'border-black/10 bg-white/70 opacity-75'
+                        }`}
+                      >
                         0{idx + 1}
-                      </p>
-                      <p className="text-sm font-semibold tracking-tight">{cat.name}</p>
+                      </span>
+                      <span
+                        className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                          hasImage
+                            ? 'border-white/30 bg-white/15 backdrop-blur-sm text-white group-hover:bg-white group-hover:text-black'
+                            : 'border-black/15 bg-white/80 group-hover:bg-black group-hover:text-white group-hover:border-black'
+                        }`}
+                      >
+                        <ArrowUpRight size={14} />
+                      </span>
                     </div>
-                    <ArrowUpRight
-                      size={15}
-                      className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </div>
-                </Link>
-              ))}
+
+                    {/* Bottom row: title + short description */}
+                    <div className={`relative z-10 ${hasImage ? 'text-white' : ''}`}>
+                      <p className="text-base sm:text-lg font-semibold tracking-tight leading-snug">
+                        {cat.name}
+                      </p>
+                      <p
+                        className={`text-[11px] sm:text-xs mt-1 line-clamp-1 ${
+                          hasImage ? 'text-white/75' : 'opacity-55'
+                        }`}
+                      >
+                        {cat.description || `Explore ${cat.name}`}
+                      </p>
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           )}
         </section>

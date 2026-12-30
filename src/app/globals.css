@@ -209,3 +209,27 @@ body {
   background-color: var(--color-store-bg, #0d0d0d);
   color: var(--color-store-text, #f5f5f4);
 }
+
+/* ─── Moving Gradient Mesh & Minimal Hero Text Effects ───────────────────── */
+@keyframes meshDriftA {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  33%      { transform: translate(8%, 10%) scale(1.12); }
+  66%      { transform: translate(-5%, 4%) scale(0.95); }
+}
+
+@keyframes meshDriftB {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  33%      { transform: translate(-10%, -8%) scale(1.15); }
+  66%      { transform: translate(6%, -12%) scale(0.92); }
+}
+
+@keyframes meshDriftC {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  50%      { transform: translate(12%, -6%) scale(1.08); }
+}
+
+@keyframes heroZoomIn {
+  from { opacity: 0; transform: scale(0.94); filter: blur(4px); }
+  to   { opacity: 1; transform: scale(1);    filter: blur(0); }
+}
+

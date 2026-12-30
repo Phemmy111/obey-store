@@ -17,6 +17,39 @@ interface MinimalHeroSlide {
   cta2Href?: string
 }
 
+interface HeadlinePart {
+  text: string
+  accent: boolean
+}
+
+function parseHeadlineLine(text: string): HeadlinePart[] {
+  const parts: HeadlinePart[] = []
+  const re = /\*([^*]+)\*/g
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parts.push({ text: text.slice(last, m.index), accent: false })
+    parts.push({ text: m[1], accent: true })
+    last = m.index + m[0].length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), accent: false })
+  return parts.length ? parts : [{ text, accent: false }]
+}
+
+function getHeadlineAnimation(style?: 'mask' | 'fade' | 'slide' | 'zoom', delayMs = 0): React.CSSProperties {
+  const mode = style || 'mask'
+  if (mode === 'fade') {
+    return { animation: `blurFadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+  }
+  if (mode === 'slide') {
+    return { animation: `slideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+  }
+  if (mode === 'zoom') {
+    return { animation: `heroZoomIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+  }
+  return { animation: `maskUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+}
+
 function buildSlides(
   storeName: string,
   tagline: string | null | undefined,
@@ -34,10 +67,7 @@ function buildSlides(
 
   return rawList.map((s) => ({
     eyebrow: s.eyebrow?.trim() || heroSettings?.eyebrow?.trim() || `${storeName} · New Season`,
-    headline: (s.headline?.trim() || heroSettings?.headline?.trim() || `Objects made for\neveryday clarity.`).replace(
-      /\*/g,
-      ''
-    ),
+    headline: s.headline?.trim() || heroSettings?.headline?.trim() || `Objects made for\n*everyday clarity*.`,
     subtext: s.subtext?.trim() || heroSettings?.subtext?.trim() || defaultSub,
     ctaLabel: s.ctaLabel?.trim() || heroSettings?.ctaLabel?.trim() || 'Shop Collection',
     ctaHref: `${basePath}${s.ctaHref?.trim() || heroSettings?.ctaHref?.trim() || '/shop'}`,
@@ -112,19 +142,29 @@ export function MinimalHero({
         }}
       />
 
-      {/* Soft theme-tinted ambient glows for depth even without media slides */}
+      {/* Moving theme-tinted gradient mesh orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -left-24 h-[420px] w-[420px] rounded-full blur-3xl opacity-25"
+        className="pointer-events-none absolute -top-28 -left-24 h-[460px] w-[460px] rounded-full blur-3xl opacity-35"
         style={{
           background: `radial-gradient(circle, ${theme.accentColor} 0%, transparent 70%)`,
+          animation: 'meshDriftA 18s ease-in-out infinite',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-36 right-[8%] h-[460px] w-[460px] rounded-full blur-3xl opacity-20"
+        className="pointer-events-none absolute -bottom-36 right-[6%] h-[500px] w-[500px] rounded-full blur-3xl opacity-30"
         style={{
           background: `radial-gradient(circle, ${theme.primaryColor} 0%, transparent 70%)`,
+          animation: 'meshDriftB 22s ease-in-out infinite',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 left-[38%] h-[360px] w-[360px] rounded-full blur-3xl opacity-20"
+        style={{
+          background: `radial-gradient(circle, ${theme.accentColor} 0%, ${theme.primaryColor} 45%, transparent 75%)`,
+          animation: 'meshDriftC 26s ease-in-out infinite',
         }}
       />
 
@@ -140,9 +180,33 @@ export function MinimalHero({
 
           <h1
             key={`h-${active}`}
-            className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.04] whitespace-pre-line transition-opacity duration-300"
+            className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.06]"
           >
-            {current.headline}
+            {current.headline
+              .split('\n')
+              .filter(Boolean)
+              .map((line, lineIdx) => (
+                <span key={lineIdx} className="block overflow-hidden">
+                  <span
+                    className="block"
+                    style={getHeadlineAnimation(heroSettings.animationStyle, lineIdx * 110)}
+                  >
+                    {parseHeadlineLine(line).map((part, pIdx) =>
+                      part.accent ? (
+                        <em
+                          key={pIdx}
+                          className="not-italic font-semibold"
+                          style={{ color: theme.primaryColor }}
+                        >
+                          {part.text}
+                        </em>
+                      ) : (
+                        <span key={pIdx}>{part.text}</span>
+                      )
+                    )}
+                  </span>
+                </span>
+              ))}
           </h1>
 
           <p className="text-base sm:text-[17px] opacity-65 max-w-md leading-relaxed font-normal">
