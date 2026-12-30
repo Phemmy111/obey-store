@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentStorefront } from '@/lib/current-store'
+import { getStoreBySlug } from '@/lib/stores'
 import { buildStoreContext } from '@/lib/obey-business'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
@@ -81,17 +82,19 @@ function buildFallbackReply(
 
 export async function POST(req: NextRequest) {
   try {
-    const store = await getCurrentStorefront()
-    if (!store) {
-      return NextResponse.json({ error: 'Store not found' }, { status: 404 })
-    }
-
     const body = await req.json().catch(() => ({}))
     const message = String(body?.message || '').trim()
     const history: ChatMessage[] = Array.isArray(body?.history) ? body.history.slice(-8) : []
+    const requestedSlug = typeof body?.storeSlug === 'string' ? body.storeSlug.trim() : ''
 
     if (!message) {
       return NextResponse.json({ error: 'Message is required' }, { status: 400 })
+    }
+
+    const store =
+      (await getCurrentStorefront()) || (requestedSlug ? await getStoreBySlug(requestedSlug) : null)
+    if (!store) {
+      return NextResponse.json({ error: 'Store not found' }, { status: 404 })
     }
 
     const context = await buildStoreContext(store)

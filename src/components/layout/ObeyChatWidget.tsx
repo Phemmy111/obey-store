@@ -9,6 +9,7 @@ interface ObeyChatWidgetProps {
   chatWidgetUrl?: string | null
   whatsappNumber?: string | null
   storeName: string
+  storeSlug?: string
   primaryColor?: string
 }
 
@@ -23,6 +24,7 @@ export function ObeyChatWidget({
   chatWidgetUrl,
   whatsappNumber,
   storeName,
+  storeSlug,
   primaryColor = '#E85D75',
 }: ObeyChatWidgetProps) {
   const [open, setOpen] = useState(false)
@@ -66,6 +68,7 @@ export function ObeyChatWidget({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          storeSlug,
           message: trimmed,
           history: nextHistory.slice(-8),
         }),

@@ -92,6 +92,7 @@ export default async function StorefrontLayout({
           chatWidgetUrl={obeyBusiness.chatWidgetUrl}
           whatsappNumber={store.whatsapp_number || contact.whatsappNumber}
           storeName={store.name}
+          storeSlug={store.slug}
           primaryColor={resolvedPrimary}
         />
       )}
