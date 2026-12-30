@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, ShieldCheck, Sparkles, Truck } from 'lucide-r
 import { formatPrice } from '@/lib/utils'
 import { QuickAddButton } from './QuickAddButton'
 import { MinimalHero } from './MinimalHero'
+import { CategoryCardMedia } from './CategoryCardMedia'
 import type { TemplateHomeProps } from './types'
 
 function getProductImage(product: any): string | undefined {
@@ -114,7 +115,7 @@ export default function MinimalHome({
           {visualCategories.length > 0 && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-3">
               {visualCategories.map((cat, idx) => {
-                const hasImage = Boolean(cat.mediaUrl && !cat.isVideo)
+                const hasImage = Boolean((cat.mediaItems && cat.mediaItems.length > 0) || cat.mediaUrl)
                 const fallbackGradients = [
                   `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.primaryColor}14 100%)`,
                   `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.accentColor}18 100%)`,
@@ -133,15 +134,14 @@ export default function MinimalHome({
                     }}
                   >
                     {hasImage ? (
-                      <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={cat.mediaUrl}
-                          alt={cat.name}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
-                      </>
+                      <CategoryCardMedia
+                        items={cat.mediaItems}
+                        mediaUrl={cat.mediaUrl}
+                        isVideo={cat.isVideo}
+                        alt={cat.name}
+                        overlayClassName="bg-gradient-to-t from-black/70 via-black/25 to-black/10"
+                        imgClassName="transition-transform duration-500 group-hover:scale-105"
+                      />
                     ) : (
                       <>
                         {/* Subtle watermark index for polished no-image cards */}

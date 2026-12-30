@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Flame, ShieldCheck, Truck } from 'lucide-reac
 import { formatPrice } from '@/lib/utils'
 import { QuickAddButton } from './QuickAddButton'
 import { StreetwearHero } from './StreetwearHero'
+import { CategoryCardMedia } from './CategoryCardMedia'
 import type { TemplateHomeProps } from './types'
 
 export default function StreetwearHome({
@@ -69,7 +70,7 @@ export default function StreetwearHome({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {categories.slice(0, 4).map((cat, idx) => {
-              const hasImage = Boolean(cat.mediaUrl && !cat.isVideo)
+              const hasImage = Boolean((cat.mediaItems && cat.mediaItems.length > 0) || cat.mediaUrl)
               const fallbackBgs = [
                 `linear-gradient(135deg, ${theme.darkBgColor} 0%, ${theme.primaryColor} 140%)`,
                 `linear-gradient(135deg, #111111 0%, ${theme.accentColor}99 150%)`,
@@ -86,15 +87,14 @@ export default function StreetwearHome({
                   }}
                 >
                   {hasImage ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={cat.mediaUrl}
-                        alt={cat.name}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
-                    </>
+                    <CategoryCardMedia
+                      items={cat.mediaItems}
+                      mediaUrl={cat.mediaUrl}
+                      isVideo={cat.isVideo}
+                      alt={cat.name}
+                      overlayClassName="bg-gradient-to-t from-black/80 via-black/40 to-black/20"
+                      imgClassName="transition-transform duration-500 group-hover:scale-105"
+                    />
                   ) : (
                     <>
                       {/* Oversized stencil drop number for bold no-image banners */}

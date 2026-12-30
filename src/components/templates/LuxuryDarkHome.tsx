@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, MessageCircle, ShieldCheck, Truck
 import { LuxuryDarkHero } from './LuxuryDarkHero'
 import { formatPrice } from '@/lib/utils'
 import { QuickAddButton } from './QuickAddButton'
+import { CategoryCardMedia } from './CategoryCardMedia'
 import type { TemplateHomeProps } from './types'
 
 function getProductImage(product: any): string | undefined {
@@ -186,7 +187,7 @@ export default function LuxuryDarkHome({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {categories.slice(0, 4).map((cat, idx) => {
-              const hasImage = Boolean(cat.mediaUrl && !cat.isVideo)
+              const hasMedia = Boolean((cat.mediaItems && cat.mediaItems.length > 0) || cat.mediaUrl)
               const fallbacks = [
                 `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.primaryColor}33 100%)`,
                 `linear-gradient(145deg, #111111 0%, ${theme.accentColor}2A 100%)`,
@@ -201,19 +202,18 @@ export default function LuxuryDarkHome({
                     idx === 0 ? 'md:col-span-2 md:min-h-[340px]' : ''
                   }`}
                   style={{
-                    background: hasImage ? theme.surfaceColor : fallbacks[idx % fallbacks.length],
+                    background: hasMedia ? theme.surfaceColor : fallbacks[idx % fallbacks.length],
                   }}
                 >
-                  {hasImage ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={cat.mediaUrl}
-                        alt={cat.name}
-                        className="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
-                    </>
+                  {hasMedia ? (
+                    <CategoryCardMedia
+                      items={cat.mediaItems}
+                      mediaUrl={cat.mediaUrl}
+                      isVideo={cat.isVideo}
+                      alt={cat.name}
+                      overlayClassName="bg-gradient-to-t from-black/85 via-black/35 to-black/15"
+                      imgClassName="opacity-85 group-hover:scale-105 transition-transform duration-700"
+                    />
                   ) : (
                     <span
                       aria-hidden="true"

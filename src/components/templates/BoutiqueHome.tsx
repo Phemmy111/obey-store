@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, MessageCircle, ShieldCheck, Truck
 import { formatPrice } from '@/lib/utils'
 import { QuickAddButton } from './QuickAddButton'
 import { BoutiqueHero } from './BoutiqueHero'
+import { CategoryCardMedia } from './CategoryCardMedia'
 import type { TemplateHomeProps } from './types'
 
 function getProductImage(product: any): string | undefined {
@@ -183,7 +184,7 @@ export default function BoutiqueHome({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {lookbookCategories.map((cat, idx) => {
-              const hasImage = Boolean(cat.mediaUrl && !cat.isVideo)
+              const hasMedia = Boolean((cat.mediaItems && cat.mediaItems.length > 0) || cat.mediaUrl)
               const fallbacks = [
                 `linear-gradient(155deg, ${theme.darkBgColor} 0%, ${theme.primaryColor} 140%)`,
                 `linear-gradient(155deg, ${theme.primaryColor} 0%, ${theme.darkBgColor} 120%)`,
@@ -196,19 +197,18 @@ export default function BoutiqueHome({
                   href={`${basePath}/shop/category/${cat.slug}`}
                   className="group relative aspect-[4/5] md:aspect-[3/4] rounded-2xl overflow-hidden flex flex-col justify-between p-6 text-white transition-transform duration-300 hover:-translate-y-1"
                   style={{
-                    background: hasImage ? theme.darkBgColor : fallbacks[idx % fallbacks.length],
+                    background: hasMedia ? theme.darkBgColor : fallbacks[idx % fallbacks.length],
                   }}
                 >
-                  {hasImage ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={cat.mediaUrl}
-                        alt={cat.name}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15" />
-                    </>
+                  {hasMedia ? (
+                    <CategoryCardMedia
+                      items={cat.mediaItems}
+                      mediaUrl={cat.mediaUrl}
+                      isVideo={cat.isVideo}
+                      alt={cat.name}
+                      overlayClassName="bg-gradient-to-t from-black/75 via-black/25 to-black/15"
+                      imgClassName="transition-transform duration-700 group-hover:scale-105"
+                    />
                   ) : (
                     <span
                       aria-hidden="true"

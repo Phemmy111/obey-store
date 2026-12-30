@@ -2,12 +2,18 @@ import type { Store } from '@/lib/stores'
 import type { HeroSettings, SiteContactSettings } from '@/lib/site-settings'
 import type { LayoutTemplateId, ThemeSettings } from '@/lib/theme-presets'
 
+export interface CategoryMediaItem {
+  url: string
+  isVideo?: boolean
+}
+
 export interface TemplateCategory {
   name: string
   slug: string
   description?: string | null
   mediaUrl?: string
   isVideo?: boolean
+  mediaItems?: CategoryMediaItem[]
 }
 
 export interface TemplateHeaderProps {

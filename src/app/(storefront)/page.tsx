@@ -32,16 +32,20 @@ export default async function HomePage() {
   const whatsapp = store.whatsapp_number || contact.whatsappNumber
   const newArrivals = allProducts.slice(0, 4)
 
-  // Helper to extract the first media from a specific slider config
+  // Helper to extract media items from a specific slider config
   const getCatMedia = (slug: string) => {
     const customSlider = allSliders.find(
       (s: any) =>
         s.targetPage === `/shop/category/${slug}` || s.targetPage === `home-cat-${slug}`
     )
     if (customSlider && customSlider.media && customSlider.media.length > 0) {
-      return { url: customSlider.media[0].url, isVideo: customSlider.media[0].isVideo }
+      const items = customSlider.media.map((m: any) => ({
+        url: m.url,
+        isVideo: Boolean(m.isVideo),
+      }))
+      return { url: items[0].url, isVideo: items[0].isVideo, mediaItems: items }
     }
-    return { url: '', isVideo: false }
+    return { url: '', isVideo: false, mediaItems: [] as { url: string; isVideo: boolean }[] }
   }
 
   const templateCategories = storeCategories.map((cat: any) => {
@@ -52,6 +56,7 @@ export default async function HomePage() {
       description: cat.description || `Explore ${cat.name}`,
       mediaUrl: media.url,
       isVideo: media.isVideo,
+      mediaItems: media.mediaItems,
     }
   })
 

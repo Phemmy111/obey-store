@@ -34,14 +34,19 @@ export default async function StorefrontLayout({
 
   const { getCategories } = await import('@/lib/supabase/storefront')
   const { getCurrentStoreBasePath } = await import('@/lib/current-store')
-  const { getThemeSettings } = await import('@/lib/site-settings')
+  const { getThemeSettings, getSiteContactSettings } = await import('@/lib/site-settings')
   const { getRadiusPx } = await import('@/lib/theme-presets')
-  const [categories, basePath, theme] = await Promise.all([
+  const { getObeyBusinessSettings } = await import('@/lib/obey-business')
+  const { ObeyChatWidget } = await import('@/components/layout/ObeyChatWidget')
+  const [categories, basePath, theme, contact, obeyBusiness] = await Promise.all([
     getCategories().catch(() => []),
     getCurrentStoreBasePath(),
     getThemeSettings(store.id),
+    getSiteContactSettings(store.id),
+    getObeyBusinessSettings(store.id).catch(() => null),
   ])
   const navCategories = categories.map((c: any) => ({ name: c.name, slug: c.slug }))
+  const resolvedPrimary = theme.primaryColor || store.primary_color || '#E85D75'
 
   return (
     <div
@@ -50,7 +55,7 @@ export default async function StorefrontLayout({
       data-theme-radius={theme.radiusStyle}
       style={
         {
-          '--color-store-primary': theme.primaryColor || store.primary_color || '#E85D75',
+          '--color-store-primary': resolvedPrimary,
           '--color-store-accent': theme.accentColor,
           '--color-store-bg': theme.backgroundColor,
           '--color-store-surface': theme.surfaceColor,
@@ -67,7 +72,7 @@ export default async function StorefrontLayout({
         layoutId={theme.layoutId}
         storeName={store.name}
         logoUrl={store.logo_url}
-        primaryColor={theme.primaryColor || store.primary_color || '#E85D75'}
+        primaryColor={resolvedPrimary}
         accentColor={theme.accentColor}
         backgroundColor={theme.backgroundColor}
         surfaceColor={theme.surfaceColor}
@@ -80,6 +85,16 @@ export default async function StorefrontLayout({
       <Footer categories={navCategories} />
       <CartDrawer />
       <CartSync />
+      {obeyBusiness?.connected && obeyBusiness.showChatWidget && (
+        <ObeyChatWidget
+          agentName={obeyBusiness.agentName}
+          welcomeMessage={obeyBusiness.welcomeMessage}
+          chatWidgetUrl={obeyBusiness.chatWidgetUrl}
+          whatsappNumber={store.whatsapp_number || contact.whatsappNumber}
+          storeName={store.name}
+          primaryColor={resolvedPrimary}
+        />
+      )}
     </div>
   )
 }
