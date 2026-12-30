@@ -25,7 +25,10 @@ export default async function CheckoutPage() {
     getDeliveryRates(store?.id),
     getSiteContactSettings(store?.id),
   ])
-  const whatsappNumber = (store?.whatsapp_number || contact.whatsappNumber || '').replace(/[^0-9]/g, '')
+  const rawWhatsapp = (contact.whatsappNumber || store?.whatsapp_number || '').replace(/[^0-9]/g, '')
+  const whatsappNumber = rawWhatsapp.startsWith('0') && rawWhatsapp.length === 11
+    ? `234${rawWhatsapp.slice(1)}`
+    : rawWhatsapp
 
   return (
     <CheckoutClient

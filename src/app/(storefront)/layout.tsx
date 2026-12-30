@@ -93,7 +93,7 @@ export default async function StorefrontLayout({
       />
       <main className="flex-1">{children}</main>
       <Footer categories={navCategories} />
-      <CartDrawer />
+      <CartDrawer basePath={basePath} />
       <CartSync />
       {obeyBusiness?.connected && obeyBusiness.showChatWidget && (
         <ObeyChatWidget

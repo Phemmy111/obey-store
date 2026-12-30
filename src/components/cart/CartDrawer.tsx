@@ -6,7 +6,7 @@ import { formatPrice } from '@/lib/utils'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
-export function CartDrawer() {
+export function CartDrawer({ basePath = '' }: { basePath?: string }) {
   const { items, isOpen, setIsOpen, removeItem, updateQuantity } = useCartStore()
   const [mounted, setMounted] = useState(false)
 
@@ -158,7 +158,7 @@ export function CartDrawer() {
               Please note: It may take <strong>2 to 3 working days</strong> for your products to arrive based on your location.
             </p>
             <Link
-              href="/checkout"
+              href={`${basePath}/checkout`}
               onClick={() => setIsOpen(false)}
               style={{
                 display: 'flex',
