@@ -26,7 +26,46 @@ export default async function AdminLayout({
 
   const store = await getCurrentAdminStore()
   if (!store) {
-    redirect('/onboarding')
+    return (
+      <main className="min-h-screen bg-[#FAF8F5] flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 shadow-sm text-center">
+          <div className="flex justify-center mb-4">
+            <UserButton />
+          </div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#8F6A1B]">
+            Obey Store
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-bold text-neutral-900">
+            No store found for this account
+          </h1>
+          <p className="mt-2 text-sm text-neutral-600">
+            You&apos;re signed in as <span className="font-medium text-neutral-900">{email}</span>, but no store is linked to this email yet.
+          </p>
+          <div className="mt-6 flex flex-col gap-3">
+            <SignOutButton redirectUrl="/sign-in">
+              <button
+                type="button"
+                className="w-full rounded-lg bg-neutral-900 text-white py-2.5 text-sm font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
+              >
+                Switch account / Sign in with another email
+              </button>
+            </SignOutButton>
+            <Link
+              href="/onboarding"
+              className="w-full rounded-lg border border-neutral-300 bg-white text-neutral-900 py-2.5 text-sm font-medium hover:border-neutral-900 transition-colors"
+            >
+              Create a new store
+            </Link>
+            <Link
+              href="/"
+              className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors mt-1"
+            >
+              ← Back to Obey Store Home
+            </Link>
+          </div>
+        </div>
+      </main>
+    )
   }
 
   const liveStoreUrl = getStoreUrl(store.slug)
