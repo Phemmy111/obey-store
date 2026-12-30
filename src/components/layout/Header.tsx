@@ -144,7 +144,7 @@ export default function Header({
               onSubmit={e => { 
                 e.preventDefault(); 
                 if (searchQuery.trim()) {
-                  router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}`);
+                  router.push(`${basePath}/shop?q=${encodeURIComponent(searchQuery.trim())}`);
                 }
                 setSearchOpen(false); 
               }} 

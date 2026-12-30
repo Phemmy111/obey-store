@@ -257,7 +257,7 @@ export default async function HomePage() {
           {newArrivals.map((product: any, i: number) => (
             <Reveal key={product.id} delay={i * 0.1}>
               <Link 
-                href={`/shop/${product.slug}`}
+                href={`${basePath}/shop/${product.slug}`}
                 style={{ display: 'block' }}
                 className="group arrival-card"
               >

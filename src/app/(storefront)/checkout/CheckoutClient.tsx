@@ -164,7 +164,7 @@ export default function CheckoutClient({
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '1rem', backgroundColor: '#F5F4F0' }}>
         <p style={{ color: '#7A7069', fontSize: '1rem' }}>Your cart is empty.</p>
-        <Link href="/shop" style={{ color: '#B8882C', fontSize: '0.85rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Continue Shopping</Link>
+        <Link href={`${basePath}/shop`} style={{ color: '#B8882C', fontSize: '0.85rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Continue Shopping</Link>
       </div>
     )
   }
@@ -175,7 +175,7 @@ export default function CheckoutClient({
 
         {/* Back link */}
         <Link
-          href="/shop"
+          href={`${basePath}/shop`}
           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#7A7069', marginBottom: '2.5rem', textDecoration: 'none' }}
         >
           ← Back to Shop

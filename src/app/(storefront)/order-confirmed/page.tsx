@@ -1,11 +1,14 @@
 import { getBankDetails, getSiteContactSettings } from '@/lib/site-settings'
-import { getCurrentStorefront } from '@/lib/current-store'
+import { getCurrentStorefront, getCurrentStoreBasePath } from '@/lib/current-store'
 import { OrderConfirmedClient } from './OrderConfirmedClient'
 
 export const dynamic = 'force-dynamic'
 
 export default async function OrderConfirmedPage() {
-  const store = await getCurrentStorefront()
+  const [store, basePath] = await Promise.all([
+    getCurrentStorefront(),
+    getCurrentStoreBasePath(),
+  ])
   const [bankDetails, contact] = await Promise.all([
     getBankDetails(store?.id),
     getSiteContactSettings(store?.id),
@@ -15,5 +18,5 @@ export default async function OrderConfirmedPage() {
     ? `234${rawWhatsapp.slice(1)}`
     : rawWhatsapp
 
-  return <OrderConfirmedClient bankDetails={bankDetails} whatsappNumber={whatsappNumber} />
+  return <OrderConfirmedClient bankDetails={bankDetails} whatsappNumber={whatsappNumber} basePath={basePath} />
 }

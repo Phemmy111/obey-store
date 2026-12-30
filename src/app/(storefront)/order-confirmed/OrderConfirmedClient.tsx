@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Suspense, useState, useEffect } from 'react'
 import type { BankDetails } from '@/lib/site-settings'
 
-function ConfirmedContent({ bankDetails, whatsappNumber }: { bankDetails: BankDetails; whatsappNumber: string }) {
+function ConfirmedContent({ bankDetails, whatsappNumber, basePath = '' }: { bankDetails: BankDetails; whatsappNumber: string; basePath?: string }) {
   const params = useSearchParams()
   const ref = params.get('ref') || ''
   const isTransfer = params.get('method') === 'transfer' || ref.startsWith('BT-')
@@ -93,7 +93,7 @@ function ConfirmedContent({ bankDetails, whatsappNumber }: { bankDetails: BankDe
 
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link
-            href="/shop"
+            href={`${basePath}/shop`}
             style={{ display: 'inline-block', padding: '0.875rem 2rem', backgroundColor: '#0D0D0D', color: '#fff', fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', textDecoration: 'none', borderRadius: '2px' }}
           >
             Continue Shopping
@@ -112,10 +112,10 @@ function ConfirmedContent({ bankDetails, whatsappNumber }: { bankDetails: BankDe
   )
 }
 
-export function OrderConfirmedClient({ bankDetails, whatsappNumber }: { bankDetails: BankDetails; whatsappNumber: string }) {
+export function OrderConfirmedClient({ bankDetails, whatsappNumber, basePath = '' }: { bankDetails: BankDetails; whatsappNumber: string; basePath?: string }) {
   return (
     <Suspense fallback={<div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading…</div>}>
-      <ConfirmedContent bankDetails={bankDetails} whatsappNumber={whatsappNumber} />
+      <ConfirmedContent bankDetails={bankDetails} whatsappNumber={whatsappNumber} basePath={basePath} />
     </Suspense>
   )
 }
