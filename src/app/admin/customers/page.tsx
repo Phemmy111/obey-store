@@ -1,6 +1,7 @@
 import { query } from '@/lib/db'
 import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
+import { getCurrentAdminStore } from '@/lib/current-store'
 import { formatPrice } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -9,11 +10,17 @@ export default async function AdminCustomersPage() {
   const { userId } = await auth()
   if (!userId) redirect('/sign-in')
 
+  const store = await getCurrentAdminStore()
   let orders: any[] = []
-  try {
-    orders = await query('SELECT customer_email, customer_name, customer_phone, total_kobo, created_at FROM orders ORDER BY created_at DESC')
-  } catch (error) {
-    console.error('Error fetching orders for customers:', error)
+  if (store?.id) {
+    try {
+      orders = await query(
+        'SELECT customer_email, customer_name, customer_phone, total_kobo, created_at FROM orders WHERE store_id = $1 ORDER BY created_at DESC',
+        [store.id]
+      )
+    } catch (error) {
+      console.error('Error fetching orders for customers:', error)
+    }
   }
 
   const customersMap = new Map<string, any>()
