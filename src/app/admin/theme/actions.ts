@@ -69,6 +69,8 @@ export async function saveThemeSettings(input: Partial<ThemeSettings>) {
 
     revalidateTag(`store:${store.id}`)
     revalidatePath('/admin/theme')
+    revalidatePath(`/store/${store.slug}`)
+    revalidatePath(`/store/${store.slug}/shop`)
     revalidatePath('/')
     revalidatePath('/shop')
     return { success: true }
