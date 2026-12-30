@@ -5,13 +5,17 @@ import { formatPrice } from '@/lib/utils'
 import Link from 'next/link'
 import { Package } from 'lucide-react'
 import { ReviewForm } from '@/components/ReviewForm'
+import { getCurrentStoreBasePath } from '@/lib/current-store'
 
-export const revalidate = 0
+export const dynamic = 'force-dynamic'
 
 export default async function CustomerOrdersPage() {
-  const user = await currentUser()
+  const [user, basePath] = await Promise.all([
+    currentUser(),
+    getCurrentStoreBasePath(),
+  ])
   if (!user) {
-    redirect('/sign-in?redirect_url=/account/orders')
+    redirect(`/sign-in?redirect_url=${encodeURIComponent(`${basePath}/account/orders`)}`)
   }
 
   const email = user.emailAddresses[0].emailAddress
@@ -54,7 +58,7 @@ export default async function CustomerOrdersPage() {
           <h2 className="text-xl font-bold text-[#0D0D0D] mb-2">No orders yet</h2>
           <p className="text-[#7A7069] mb-6">Looks like you haven&apos;t made a purchase yet.</p>
           <Link
-            href="/shop"
+            href={`${basePath}/shop`}
             className="inline-block bg-[#0D0D0D] text-white px-6 py-3 rounded text-sm font-semibold tracking-wider uppercase hover:bg-[#B8882C] transition-colors"
           >
             Start Shopping

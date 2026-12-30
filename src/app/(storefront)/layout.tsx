@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import TemplateHeader from '@/components/templates/TemplateHeader'
 import Footer from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/cart/CartDrawer'
+import { StoreBasePathProvider } from '@/components/layout/StoreLink'
 import { CartSync } from '@/components/cart/CartSync'
 import { getCurrentStorefront } from '@/lib/current-store'
 
@@ -78,34 +79,36 @@ export default async function StorefrontLayout({
       }
       className="flex flex-col min-h-screen store-themed"
     >
-      <TemplateHeader
-        layoutId={theme.layoutId}
-        storeName={store.name}
-        logoUrl={store.logo_url}
-        primaryColor={resolvedPrimary}
-        accentColor={theme.accentColor}
-        backgroundColor={theme.backgroundColor}
-        surfaceColor={theme.surfaceColor}
-        textColor={theme.textColor}
-        darkBgColor={theme.darkBgColor}
-        categories={navCategories}
-        basePath={basePath}
-      />
-      <main className="flex-1">{children}</main>
-      <Footer categories={navCategories} />
-      <CartDrawer basePath={basePath} />
-      <CartSync />
-      {obeyBusiness?.connected && obeyBusiness.showChatWidget && (
-        <ObeyChatWidget
-          agentName={obeyBusiness.agentName}
-          welcomeMessage={obeyBusiness.welcomeMessage}
-          chatWidgetUrl={obeyBusiness.chatWidgetUrl}
-          whatsappNumber={store.whatsapp_number || contact.whatsappNumber}
+      <StoreBasePathProvider basePath={basePath}>
+        <TemplateHeader
+          layoutId={theme.layoutId}
           storeName={store.name}
-          storeSlug={store.slug}
+          logoUrl={store.logo_url}
           primaryColor={resolvedPrimary}
+          accentColor={theme.accentColor}
+          backgroundColor={theme.backgroundColor}
+          surfaceColor={theme.surfaceColor}
+          textColor={theme.textColor}
+          darkBgColor={theme.darkBgColor}
+          categories={navCategories}
+          basePath={basePath}
         />
-      )}
+        <main className="flex-1">{children}</main>
+        <Footer categories={navCategories} />
+        <CartDrawer basePath={basePath} />
+        <CartSync />
+        {obeyBusiness?.connected && obeyBusiness.showChatWidget && (
+          <ObeyChatWidget
+            agentName={obeyBusiness.agentName}
+            welcomeMessage={obeyBusiness.welcomeMessage}
+            chatWidgetUrl={obeyBusiness.chatWidgetUrl}
+            whatsappNumber={store.whatsapp_number || contact.whatsappNumber}
+            storeName={store.name}
+            storeSlug={store.slug}
+            primaryColor={resolvedPrimary}
+          />
+        )}
+      </StoreBasePathProvider>
     </div>
   )
 }

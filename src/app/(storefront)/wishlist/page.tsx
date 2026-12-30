@@ -4,12 +4,18 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Heart } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
+import { getCurrentStoreBasePath } from '@/lib/current-store'
+
+export const dynamic = 'force-dynamic'
 
 export default async function WishlistPage() {
   const { userId } = await auth()
   if (!userId) redirect('/sign-in')
 
-  const items = await getWishlist()
+  const [items, basePath] = await Promise.all([
+    getWishlist(),
+    getCurrentStoreBasePath(),
+  ])
 
   return (
     <main className="min-h-screen bg-[#F5F4F0] pt-24 pb-16">
@@ -33,7 +39,7 @@ export default async function WishlistPage() {
               Tap the heart icon on any product to save it here for later. Curate your wishlist!
             </p>
             <Link
-              href="/shop"
+              href={`${basePath}/shop`}
               className="bg-[#B8882C] hover:bg-[#A67A28] text-white px-8 py-3 rounded-full font-semibold transition"
             >
               Explore the Shop
@@ -50,7 +56,7 @@ export default async function WishlistPage() {
               return (
                 <Link
                   key={item.product_id}
-                  href={`/shop/${product.slug}`}
+                  href={`${basePath}/shop/${product.slug}`}
                   className="group block bg-white rounded-lg overflow-hidden border border-[rgba(13,13,13,0.06)] hover:shadow-lg transition-shadow flex flex-col"
                 >
                   <div className="relative aspect-[4/5] bg-[#F5F4F0] overflow-hidden">
