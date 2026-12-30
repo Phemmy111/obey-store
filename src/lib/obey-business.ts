@@ -76,7 +76,7 @@ export async function buildStoreContext(store: Store) {
 
   const [products, categories, settingRows] = await Promise.all([
     query<any>(
-      `SELECT p.id, p.name, p.slug, p.description, p.price_kobo, p.stock_qty, p.is_active,
+      `SELECT p.id, p.name, p.slug, p.description, p.price_kobo, p.stock_quantity, p.is_active,
               c.name AS category_name,
               (SELECT url FROM product_media pi WHERE pi.product_id = p.id ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1) AS image_url
        FROM products p
@@ -138,8 +138,8 @@ export async function buildStoreContext(store: Store) {
       category: p.category_name || null,
       priceKobo: Number(p.price_kobo || 0),
       priceFormatted: `${store.currency || 'NGN'} ${(Number(p.price_kobo || 0) / 100).toLocaleString()}`,
-      inStock: p.stock_qty === null || p.stock_qty === undefined || Number(p.stock_qty) > 0,
-      stockQty: p.stock_qty ?? null,
+      inStock: p.stock_quantity === null || p.stock_quantity === undefined || Number(p.stock_quantity) > 0,
+      stockQty: p.stock_quantity ?? null,
       imageUrl: p.image_url || null,
       url: `${storeUrl}/shop/${p.slug}`,
     })),
