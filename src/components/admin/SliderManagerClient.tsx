@@ -220,15 +220,28 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-sm font-bold text-[#0D0D0D]">Media Items</label>
-                  <label className="cursor-pointer text-sm font-bold text-[#B8882C] hover:underline flex items-center gap-1">
-                    <Plus size={14} /> Add Media
-                    <input 
-                      type="file" multiple accept="image/*,video/*,.mp4,.mov,.webm,.m4v,.3gp,.avi,.mkv" className="hidden" 
-                      onChange={e => {
-                        if (e.target.files) setSelectedFiles(prev => [...prev, ...Array.from(e.target.files!)])
-                      }}
-                    />
-                  </label>
+                  <div className="flex items-center gap-4">
+                    <label className="cursor-pointer text-sm font-bold text-[#B8882C] hover:underline flex items-center gap-1">
+                      <ImageIcon size={14} /> Add Images
+                      <input
+                        type="file" multiple accept="image/*" className="hidden"
+                        onChange={e => {
+                          if (e.target.files) setSelectedFiles(prev => [...prev, ...Array.from(e.target.files!)])
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
+                    <label className="cursor-pointer text-sm font-bold text-[#B8882C] hover:underline flex items-center gap-1">
+                      <Video size={14} /> Add Video
+                      <input
+                        type="file" multiple accept="video/*" className="hidden"
+                        onChange={e => {
+                          if (e.target.files) setSelectedFiles(prev => [...prev, ...Array.from(e.target.files!)])
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
                 <div className="border-2 border-dashed border-[#E8E5DF] rounded-xl p-8 flex flex-col items-center justify-center text-center bg-[#F5F4F0]/50">
                   {selectedFiles.length > 0 ? (
