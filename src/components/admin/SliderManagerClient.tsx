@@ -323,7 +323,7 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                     <label className="cursor-pointer text-sm font-bold text-[#B8882C] hover:underline flex items-center gap-1">
                       <Video size={14} /> Add Video
                       <input
-                        type="file" multiple accept="video/mp4,video/quicktime,video/webm,video/*" className="hidden"
+                        type="file" accept="video/mp4,video/quicktime,video/webm,video/*" className="hidden"
                         onChange={e => {
                           const picked = Array.from(e.target.files || [])
                           if (picked.length > 0) {
