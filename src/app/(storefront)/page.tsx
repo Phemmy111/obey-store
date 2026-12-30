@@ -194,7 +194,7 @@ export default async function HomePage() {
               <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'var(--color-store-accent, #B8882C)', marginBottom: '0.75rem' }}>Explore</p>
               <h2 className="font-display font-bold" style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.8rem)', color: 'var(--color-store-text, #0D0D0D)', lineHeight: 1.15 }}>Shop by Category</h2>
             </div>
-            <Link href="/shop" className="shop-all-link hidden md:inline-flex" style={{ fontSize: '0.85rem', fontWeight: 600, paddingBottom: '2px' }}>View All →</Link>
+            <Link href={`${basePath}/shop`} className="shop-all-link hidden md:inline-flex" style={{ fontSize: '0.85rem', fontWeight: 600, paddingBottom: '2px' }}>View All →</Link>
           </div>
         </Reveal>
 

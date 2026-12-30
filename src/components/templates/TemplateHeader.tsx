@@ -86,7 +86,7 @@ function MinimalHeader(props: TemplateHeaderProps) {
 
         <div className="flex items-center gap-2">
           <Show when="signed-in">
-            <Link href="/wishlist" aria-label="Saved" className="hidden sm:flex p-2 rounded-full hover:bg-black/5">
+            <Link href={`${basePath}/wishlist`} aria-label="Saved" className="hidden sm:flex p-2 rounded-full hover:bg-black/5">
               <Heart size={18} />
             </Link>
             <UserButton />
@@ -165,7 +165,7 @@ function StreetwearHeader(props: TemplateHeaderProps) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link href="/wishlist" aria-label="Saved" className="hidden md:flex p-2 border border-white/20 hover:border-white/50 transition-colors">
+            <Link href={`${basePath}/wishlist`} aria-label="Saved" className="hidden md:flex p-2 border border-white/20 hover:border-white/50 transition-colors">
               <Heart size={16} />
             </Link>
             <button
@@ -191,7 +191,7 @@ function StreetwearHeader(props: TemplateHeaderProps) {
         <Link href={`${basePath}/shop`} className="flex flex-col items-center gap-0.5 text-[10px] font-bold uppercase opacity-90">
           <Store size={18} /> Shop
         </Link>
-        <Link href="/wishlist" className="flex flex-col items-center gap-0.5 text-[10px] font-bold uppercase opacity-90">
+        <Link href={`${basePath}/wishlist`} className="flex flex-col items-center gap-0.5 text-[10px] font-bold uppercase opacity-90">
           <Heart size={18} /> Saved
         </Link>
         <button onClick={openCart} className="flex flex-col items-center gap-0.5 text-[10px] font-bold uppercase" style={{ color: accentColor }}>
@@ -285,7 +285,7 @@ function BoutiqueHeader(props: TemplateHeaderProps) {
             </button>
           )}
 
-          <Link href="/wishlist" aria-label="Saved" className="p-2 rounded-full bg-black/5 hover:bg-black/10">
+          <Link href={`${basePath}/wishlist`} aria-label="Saved" className="p-2 rounded-full bg-black/5 hover:bg-black/10">
             <Heart size={16} />
           </Link>
           <button

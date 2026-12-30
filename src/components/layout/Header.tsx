@@ -174,17 +174,17 @@ export default function Header({
           <span key="auth">
             <Show when="signed-in">
               <div className="flex items-center gap-2">
-                <Link href="/wishlist" aria-label="Saved for later" className="p-2 rounded-full transition-colors hover:bg-black/5 block" title="Saved for Later">
+                <Link href={`${basePath}/wishlist`} aria-label="Saved for later" className="p-2 rounded-full transition-colors hover:bg-black/5 block" title="Saved for Later">
                   <Heart size={19} style={{ color: scrolled ? '#0D0D0D' : '#FFFFFF' }} />
                 </Link>
-                <Link href="/account/orders" aria-label="My Orders" className="p-2 rounded-full transition-colors hover:bg-black/5 block" title="My Orders">
+                <Link href={`${basePath}/account/orders`} aria-label="My Orders" className="p-2 rounded-full transition-colors hover:bg-black/5 block" title="My Orders">
                   <Package size={19} style={{ color: scrolled ? '#0D0D0D' : '#FFFFFF' }} />
                 </Link>
                 <UserButton>
                   <UserButton.MenuItems>
                     <UserButton.Link 
                       label="My Orders" 
-                      href="/account/orders" 
+                      href={`${basePath}/account/orders`} 
                       labelIcon={<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>} 
                     />
                     <UserButton.Link 
@@ -237,11 +237,11 @@ export default function Header({
           <div className="border-t border-[#E8E5DF] pt-4 mt-2">
             <Show when="signed-in">
               <div className="flex flex-col gap-4">
-                <Link href="/wishlist" className="text-base font-medium flex items-center gap-2 text-[#0D0D0D]" onClick={() => setMobileOpen(false)}>
+                <Link href={`${basePath}/wishlist`} className="text-base font-medium flex items-center gap-2 text-[#0D0D0D]" onClick={() => setMobileOpen(false)}>
                   <Heart size={18} />
                   Saved for Later
                 </Link>
-                <Link href="/account/orders" className="text-base font-medium flex items-center gap-2 text-[#0D0D0D]" onClick={() => setMobileOpen(false)}>
+                <Link href={`${basePath}/account/orders`} className="text-base font-medium flex items-center gap-2 text-[#0D0D0D]" onClick={() => setMobileOpen(false)}>
                   <Package size={18} />
                   My Orders
                 </Link>

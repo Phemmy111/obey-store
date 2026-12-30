@@ -1,14 +1,17 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { getFooterSettings, getSiteContactSettings } from '@/lib/site-settings'
-import { getCurrentStorefront } from '@/lib/current-store'
+import { getCurrentStorefront, getCurrentStoreBasePath } from '@/lib/current-store'
 
 export default async function Footer({
   categories = [],
 }: {
   categories?: { name: string; slug: string }[]
 }) {
-  const store = await getCurrentStorefront()
+  const [store, basePath] = await Promise.all([
+    getCurrentStorefront(),
+    getCurrentStoreBasePath(),
+  ])
   const [contact, footer] = await Promise.all([
     getSiteContactSettings(store?.id),
     getFooterSettings(store?.id),
@@ -29,20 +32,20 @@ export default async function Footer({
 
   const footerLinks = {
     Shop: [
-      { href: '/shop', label: 'All Products' },
+      { href: `${basePath}/shop`, label: 'All Products' },
       ...categories.slice(0, 5).map((c) => ({
-        href: `/shop/category/${c.slug}`,
+        href: `${basePath}/shop/category/${c.slug}`,
         label: c.name,
       })),
     ],
     Help: [
-      { href: '/delivery', label: 'Delivery & Returns' },
-      { href: '/faq', label: 'FAQ' },
-      { href: '/contact', label: 'Contact Us' },
+      { href: `${basePath}/delivery`, label: 'Delivery & Returns' },
+      { href: `${basePath}/faq`, label: 'FAQ' },
+      { href: `${basePath}/contact`, label: 'Contact Us' },
     ],
     Legal: [
-      { href: '/privacy', label: 'Privacy Policy' },
-      { href: '/terms', label: 'Terms & Conditions' },
+      { href: `${basePath}/privacy`, label: 'Privacy Policy' },
+      { href: `${basePath}/terms`, label: 'Terms & Conditions' },
     ],
   }
 
