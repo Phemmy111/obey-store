@@ -1,9 +1,18 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Gift, Heart, Truck } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import { QuickAddButton } from './QuickAddButton'
 import { BoutiqueHero } from './BoutiqueHero'
 import type { TemplateHomeProps } from './types'
+
+const ROMAN = ['I', 'II', 'III', 'IV']
+
+function getProductImage(product: any): string | undefined {
+  return (
+    product?.product_images?.find((x: any) => x.is_primary)?.url ||
+    product?.product_images?.[0]?.url
+  )
+}
 
 export default function BoutiqueHome({
   store,
@@ -14,171 +23,111 @@ export default function BoutiqueHome({
   products,
   basePath,
 }: TemplateHomeProps) {
+  const featuredImg = getProductImage(products[0])
+
   return (
     <div style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}>
-      {/* Soft Centered Hero Card (supports configured slides, media & text fx) */}
+      {/* Classic Editorial Split Hero */}
       <BoutiqueHero
         storeName={store.name}
         tagline={store.tagline}
         theme={theme}
         heroSettings={heroSettings}
         sliderConfig={sliderConfig}
+        featuredImg={featuredImg}
         basePath={basePath}
       />
 
-      {/* Gentle Value Strip */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-8 py-4">
-        <div
-          className="rounded-2xl border border-black/5 px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center sm:text-left shadow-sm"
-          style={{ backgroundColor: theme.surfaceColor }}
-        >
-          <div className="flex items-center justify-center sm:justify-start gap-3">
-            <span
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white"
-              style={{ backgroundColor: theme.primaryColor }}
-            >
-              <Heart size={15} />
-            </span>
-            <div>
-              <p className="text-xs font-semibold">Curated with Care</p>
-              <p className="text-[11px] opacity-55">Handpicked for everyday joy</p>
-            </div>
+      {/* Understated Hairline Promise Strip */}
+      <section className="border-b border-black/10" style={{ backgroundColor: theme.surfaceColor }}>
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 text-center">
+          <div className="sm:border-r sm:border-black/10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.26em] opacity-80">
+              Thoughtfully Curated
+            </p>
+            <p className="text-xs opacity-55 mt-1">Selected for lasting quality</p>
           </div>
-          <div className="flex items-center justify-center sm:justify-start gap-3">
-            <span
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white"
-              style={{ backgroundColor: theme.accentColor }}
-            >
-              <Gift size={15} />
-            </span>
-            <div>
-              <p className="text-xs font-semibold">Gift-Ready Quality</p>
-              <p className="text-[11px] opacity-55">Thoughtful presentation every time</p>
-            </div>
+          <div className="sm:border-r sm:border-black/10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.26em] opacity-80">
+              Signature Presentation
+            </p>
+            <p className="text-xs opacity-55 mt-1">Packed with care on every order</p>
           </div>
-          <div className="flex items-center justify-center sm:justify-start gap-3">
-            <span
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white"
-              style={{ backgroundColor: theme.darkBgColor }}
-            >
-              <Truck size={15} />
-            </span>
-            <div>
-              <p className="text-xs font-semibold">Friendly Delivery</p>
-              <p className="text-[11px] opacity-55">Fast, reliable nationwide shipping</p>
-            </div>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.26em] opacity-80">
+              Nationwide Delivery
+            </p>
+            <p className="text-xs opacity-55 mt-1">Reliable dispatch to your door</p>
           </div>
         </div>
       </section>
 
-      {/* Circular Story-Bubble Categories */}
+      {/* Classic Collections Grid (double-hairline frames + Roman numerals) */}
       {categories.length > 0 && (
-        <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-6">
-          <div className="text-center mb-7">
-            <p
-              className="text-[11px] font-semibold uppercase tracking-[0.22em] mb-1.5"
-              style={{ color: theme.primaryColor }}
-            >
-              Browse Collections
+        <section className="max-w-7xl mx-auto px-6 sm:px-10 py-16 md:py-24">
+          <div className="text-center max-w-xl mx-auto mb-12">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] opacity-50 mb-3">
+              Departments
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Shop by Category
+            <h2 className="font-display text-3xl sm:text-4xl font-normal tracking-tight">
+              Shop by Collection
             </h2>
+            <div className="w-10 h-px bg-black/25 mx-auto mt-5" />
           </div>
 
-          <div className="flex items-start justify-start sm:justify-center gap-6 overflow-x-auto pb-3">
-            {categories.map((cat, idx) => (
-              <Link
-                key={cat.slug}
-                href={`${basePath}/shop/category/${cat.slug}`}
-                className="flex flex-col items-center gap-2.5 shrink-0 group"
-              >
-                <div
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 border-2 transition-transform duration-300 group-hover:scale-105 shadow-sm"
-                  style={{ borderColor: idx % 2 === 0 ? theme.accentColor : theme.primaryColor }}
-                >
-                  <div
-                    className="w-full h-full rounded-full overflow-hidden flex items-center justify-center text-white font-display font-bold text-xl"
-                    style={{
-                      background: cat.mediaUrl
-                        ? theme.primaryColor
-                        : `linear-gradient(145deg, ${theme.primaryColor} 0%, ${theme.accentColor} 100%)`,
-                      backgroundImage: cat.mediaUrl ? `url(${cat.mediaUrl})` : undefined,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                    }}
-                  >
-                    {!cat.mediaUrl && cat.name.charAt(0).toUpperCase()}
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-center max-w-[96px] truncate group-hover:underline">
-                  {cat.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          {/* Soft Boutique Category Cards (looks lush even without category images) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {categories.slice(0, 4).map((cat, idx) => {
               const hasImage = Boolean(cat.mediaUrl && !cat.isVideo)
-              const softBgs = [
-                `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.primaryColor}1A 100%)`,
-                `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.accentColor}1E 100%)`,
-                `linear-gradient(145deg, ${theme.primaryColor}12 0%, ${theme.surfaceColor} 65%, ${theme.accentColor}18 100%)`,
-                `linear-gradient(145deg, ${theme.accentColor}16 0%, ${theme.surfaceColor} 60%, ${theme.primaryColor}16 100%)`,
-              ]
               return (
                 <Link
-                  key={`card-${cat.slug}`}
+                  key={cat.slug}
                   href={`${basePath}/shop/category/${cat.slug}`}
-                  className="group relative rounded-3xl p-5 min-h-[152px] border border-black/5 shadow-sm overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-                  style={{
-                    background: hasImage ? theme.surfaceColor : softBgs[idx % softBgs.length],
-                  }}
+                  className="group relative aspect-[4/5] border border-black/15 p-2 transition-colors duration-300 hover:border-black/45"
+                  style={{ backgroundColor: theme.surfaceColor }}
                 >
-                  {hasImage ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={cat.mediaUrl}
-                        alt={cat.name}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  <div className="relative w-full h-full overflow-hidden flex flex-col items-center justify-center text-center p-6">
+                    {hasImage ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={cat.mediaUrl}
+                          alt={cat.name}
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors" />
+                      </>
+                    ) : (
+                      <>
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            background: `linear-gradient(170deg, ${theme.surfaceColor} 0%, ${
+                              idx % 2 === 0 ? theme.accentColor : theme.primaryColor
+                            }12 100%)`,
+                          }}
+                        />
+                        <div className="absolute inset-3 border border-black/10 pointer-events-none" />
+                      </>
+                    )}
+
+                    <div className={`relative z-10 flex flex-col items-center ${hasImage ? 'text-white' : ''}`}>
+                      <span className="font-display italic text-2xl opacity-55 mb-3">
+                        {ROMAN[idx % ROMAN.length]}
+                      </span>
+                      <p className="font-display text-xl sm:text-2xl font-normal tracking-tight">
+                        {cat.name}
+                      </p>
+                      <div
+                        className={`w-6 h-px my-4 ${hasImage ? 'bg-white/60' : 'bg-black/25'}`}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
-                    </>
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-8 -right-8 w-28 h-28 rounded-full blur-2xl opacity-35"
-                      style={{
-                        backgroundColor: idx % 2 === 0 ? theme.primaryColor : theme.accentColor,
-                      }}
-                    />
-                  )}
-
-                  <div className={`relative z-10 flex items-center justify-between ${hasImage ? 'text-white' : ''}`}>
-                    <span
-                      className={`text-[10px] font-semibold uppercase tracking-[0.18em] px-2.5 py-1 rounded-full ${
-                        hasImage ? 'bg-white/20 backdrop-blur-sm text-white' : 'bg-white/80 opacity-75'
-                      }`}
-                    >
-                      Collection 0{idx + 1}
-                    </span>
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                        hasImage ? 'bg-white/20 text-white' : 'bg-white shadow-sm'
-                      }`}
-                    >
-                      <ArrowUpRight size={13} />
-                    </span>
-                  </div>
-
-                  <div className={`relative z-10 mt-6 ${hasImage ? 'text-white' : ''}`}>
-                    <p className="font-display text-lg font-bold leading-snug">{cat.name}</p>
-                    <p className={`text-xs mt-0.5 line-clamp-1 ${hasImage ? 'text-white/80' : 'opacity-60'}`}>
-                      {cat.description || `Explore ${cat.name}`}
-                    </p>
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-[0.26em] border-b pb-0.5 transition-opacity group-hover:opacity-70 ${
+                          hasImage ? 'border-white/70' : 'border-black/40'
+                        }`}
+                      >
+                        Discover
+                      </span>
+                    </div>
                   </div>
                 </Link>
               )
@@ -187,62 +136,63 @@ export default function BoutiqueHome({
         </section>
       )}
 
-      {/* Centered Soft-Rounded Product Cards */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 pb-20">
-        <div className="text-center mb-10">
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[0.22em] mb-1.5"
-            style={{ color: theme.accentColor }}
+      {/* Gallery-Style Product Grid ("The Edit") */}
+      <section className="max-w-7xl mx-auto px-6 sm:px-10 pb-20 md:pb-24">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-5 border-b border-black/10">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] opacity-50 mb-2">
+              Selected Pieces
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-normal tracking-tight">
+              The Edit
+            </h2>
+          </div>
+          <Link
+            href={`${basePath}/shop`}
+            className="text-[11px] font-semibold uppercase tracking-[0.22em] border-b border-black/40 pb-1 self-start sm:self-auto hover:opacity-65 transition-opacity inline-flex items-center gap-2"
           >
-            Handpicked
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-            Our Favorites
-          </h2>
+            View All <ArrowRight size={13} strokeWidth={1.5} />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 sm:gap-x-7 gap-y-12">
           {products.slice(0, 8).map((product: any) => {
-            const img =
-              product.product_images?.find((x: any) => x.is_primary)?.url ||
-              product.product_images?.[0]?.url
+            const img = getProductImage(product)
             return (
-              <div
-                key={product.id}
-                className="group rounded-3xl p-3 border border-black/5 shadow-sm flex flex-col text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-                style={{ backgroundColor: theme.surfaceColor }}
-              >
+              <div key={product.id} className="group flex flex-col">
                 <Link
                   href={`${basePath}/shop/${product.slug}`}
-                  className="block aspect-square rounded-2xl overflow-hidden bg-black/5 mb-3.5"
+                  className="block aspect-[4/5] overflow-hidden border border-black/10 mb-4"
+                  style={{ backgroundColor: theme.surfaceColor }}
                 >
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={img}
                       alt={product.name}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs opacity-30">
+                    <div className="w-full h-full flex items-center justify-center text-[11px] uppercase tracking-[0.2em] opacity-30">
                       No Image
                     </div>
                   )}
                 </Link>
+
                 <Link
                   href={`${basePath}/shop/${product.slug}`}
-                  className="font-display text-sm font-bold truncate px-1 hover:underline"
+                  className="font-display text-base font-normal leading-snug truncate hover:opacity-70 transition-opacity"
                 >
                   {product.name}
                 </Link>
-                <p className="text-xs font-semibold tabular-nums mt-1 mb-3.5" style={{ color: theme.accentColor }}>
+                <p className="text-xs tracking-[0.06em] tabular-nums opacity-65 mt-1 mb-4">
                   {formatPrice(product.price_kobo)}
                 </p>
+
                 <QuickAddButton
                   product={product}
                   label="Add to Bag"
-                  className="mt-auto w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
-                  style={{ backgroundColor: theme.primaryColor }}
+                  className="mt-auto w-full inline-flex items-center justify-center gap-2 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] border border-black/25 hover:bg-black hover:text-white hover:border-black transition-colors cursor-pointer"
                 />
               </div>
             )
@@ -250,34 +200,27 @@ export default function BoutiqueHome({
         </div>
       </section>
 
-      {/* Warm Closing Invitation */}
-      <section className="max-w-5xl mx-auto px-5 sm:px-8 pb-20">
-        <div
-          className="rounded-[2rem] border border-black/5 shadow-sm p-10 sm:p-14 text-center relative overflow-hidden"
-          style={{
-            background: `linear-gradient(145deg, ${theme.surfaceColor} 0%, ${theme.accentColor}16 100%)`,
-          }}
-        >
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[0.22em] mb-2"
-            style={{ color: theme.primaryColor }}
-          >
+      {/* Classic Closing Statement */}
+      <section className="border-t border-black/10" style={{ backgroundColor: theme.surfaceColor }}>
+        <div className="max-w-3xl mx-auto px-6 sm:px-10 py-20 md:py-24 text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] opacity-50 mb-4">
             {store.name}
           </p>
-          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
-            Find something you&apos;ll love.
+          <h2 className="font-display text-3xl sm:text-4xl italic font-normal leading-snug">
+            &ldquo;Quality endures long after trends fade.&rdquo;
           </h2>
-          <p className="text-sm opacity-65 max-w-md mx-auto mt-3 leading-relaxed">
-            {store.tagline || `Explore the complete ${store.name} collection.`}
+          <div className="w-10 h-px bg-black/25 mx-auto my-6" />
+          <p className="text-sm opacity-60 max-w-md mx-auto leading-relaxed">
+            {store.tagline || `Explore the complete ${store.name} catalogue.`}
           </p>
-          <div className="mt-7">
+          <div className="mt-8">
             <Link
               href={`${basePath}/shop`}
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-semibold text-white shadow-sm hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-3 px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white transition-opacity hover:opacity-85"
               style={{ backgroundColor: theme.darkBgColor }}
             >
-              <span>Shop All Favorites</span>
-              <ArrowRight size={15} />
+              <span>Browse Catalogue</span>
+              <ArrowRight size={14} strokeWidth={1.5} />
             </Link>
           </div>
         </div>
@@ -285,4 +228,5 @@ export default function BoutiqueHome({
     </div>
   )
 }
+
 

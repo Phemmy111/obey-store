@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { HeroSettings } from '@/lib/site-settings'
 import type { ThemeSettings } from '@/lib/theme-presets'
 
@@ -38,15 +38,15 @@ function parseHeadlineLine(text: string): HeadlinePart[] {
 function getHeadlineAnimation(style?: 'mask' | 'fade' | 'slide' | 'zoom', delayMs = 0): React.CSSProperties {
   const mode = style || 'mask'
   if (mode === 'fade') {
-    return { animation: `blurFadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+    return { animation: `blurFadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
   }
   if (mode === 'slide') {
-    return { animation: `slideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+    return { animation: `slideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
   }
   if (mode === 'zoom') {
-    return { animation: `heroZoomIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+    return { animation: `heroZoomIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
   }
-  return { animation: `maskUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+  return { animation: `maskUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
 }
 
 function buildSlides(
@@ -56,17 +56,17 @@ function buildSlides(
   basePath: string
 ): BoutiqueSlide[] {
   const defaultSub =
-    tagline?.trim() || 'Handpicked favorites made to brighten your everyday.'
+    tagline?.trim() || 'Timeless pieces chosen with quiet intention for the everyday.'
   const rawList =
     Array.isArray(heroSettings?.slides) && heroSettings.slides.length > 0
       ? heroSettings.slides
       : [heroSettings ?? {}]
 
   return rawList.map((s) => ({
-    eyebrow: s.eyebrow?.trim() || heroSettings?.eyebrow?.trim() || storeName,
-    headline: s.headline?.trim() || heroSettings?.headline?.trim() || `Welcome to\n*${storeName}*`,
+    eyebrow: s.eyebrow?.trim() || heroSettings?.eyebrow?.trim() || `Maison ${storeName}`,
+    headline: s.headline?.trim() || heroSettings?.headline?.trim() || `Quiet luxury for\n*everyday living.*`,
     subtext: s.subtext?.trim() || heroSettings?.subtext?.trim() || defaultSub,
-    ctaLabel: s.ctaLabel?.trim() || heroSettings?.ctaLabel?.trim() || 'Explore Shop',
+    ctaLabel: s.ctaLabel?.trim() || heroSettings?.ctaLabel?.trim() || 'Explore the Collection',
     ctaHref: `${basePath}${s.ctaHref?.trim() || heroSettings?.ctaHref?.trim() || '/shop'}`,
     cta2Label: s.cta2Label?.trim() || heroSettings?.cta2Label?.trim() || undefined,
     cta2Href:
@@ -82,6 +82,7 @@ export function BoutiqueHero({
   theme,
   heroSettings,
   sliderConfig,
+  featuredImg,
   basePath,
 }: {
   storeName: string
@@ -89,6 +90,7 @@ export function BoutiqueHero({
   theme: ThemeSettings
   heroSettings: HeroSettings
   sliderConfig?: any
+  featuredImg?: string
   basePath: string
 }) {
   const slides = buildSlides(storeName, tagline, heroSettings, basePath)
@@ -105,7 +107,7 @@ export function BoutiqueHero({
     if (!hasMultiple) return
     const timer = setInterval(() => {
       setActive((prev) => (prev + 1) % totalSlides)
-    }, 6000)
+    }, 6500)
     return () => clearInterval(timer)
   }, [hasMultiple, totalSlides])
 
@@ -113,81 +115,33 @@ export function BoutiqueHero({
   const next = () => setActive((i) => (i + 1) % totalSlides)
 
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-12 pb-6">
+    <section
+      className="relative overflow-hidden border-b border-black/10"
+      style={{ backgroundColor: theme.backgroundColor }}
+    >
+      {/* Subtle tonal wash — calm and classic, never loud */}
       <div
-        className="relative rounded-[2rem] p-8 sm:p-14 md:p-16 text-center shadow-sm border border-black/5 overflow-hidden"
-        style={{ backgroundColor: theme.surfaceColor }}
-      >
-        {/* Background: Configured media OR warm moving gradient mesh */}
-        {activeMedia ? (
-          <>
-            {activeMedia.isVideo ? (
-              <video
-                key={activeMedia.url}
-                src={activeMedia.url}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={activeMedia.url}
-                src={activeMedia.url}
-                alt={current.headline.replace(/\*/g, '').replace(/\n/g, ' ')}
-                className="absolute inset-0 w-full h-full object-cover"
-                style={{ animation: 'kenBurns 7s ease-out both' }}
-              />
-            )}
-            <div className="absolute inset-0 bg-black/45" />
-          </>
-        ) : (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -left-20 h-[360px] w-[360px] rounded-full blur-3xl opacity-30"
-              style={{
-                background: `radial-gradient(circle, ${theme.accentColor} 0%, transparent 70%)`,
-                animation: 'meshDriftA 18s ease-in-out infinite',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-28 -right-16 h-[400px] w-[400px] rounded-full blur-3xl opacity-25"
-              style={{
-                background: `radial-gradient(circle, ${theme.primaryColor} 0%, transparent 70%)`,
-                animation: 'meshDriftB 22s ease-in-out infinite',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[300px] w-[300px] rounded-full blur-3xl opacity-15"
-              style={{
-                background: `radial-gradient(circle, ${theme.accentColor} 0%, ${theme.primaryColor} 50%, transparent 75%)`,
-                animation: 'meshDriftC 26s ease-in-out infinite',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-4 sm:inset-6 rounded-[1.5rem] border border-black/[0.06]"
-            />
-          </>
-        )}
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 right-[12%] h-[460px] w-[460px] rounded-full blur-3xl opacity-20"
+        style={{
+          background: `radial-gradient(circle, ${theme.accentColor} 0%, transparent 72%)`,
+          animation: 'meshDriftA 22s ease-in-out infinite',
+        }}
+      />
 
-        <div className={`relative z-10 ${activeMedia ? 'text-white' : ''}`}>
-          <span
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.18em] mb-6 text-white shadow-sm"
-            style={{ backgroundColor: theme.primaryColor }}
-          >
-            <Sparkles size={12} />
-            <span>{current.eyebrow}</span>
-          </span>
+      <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 py-14 md:py-20 lg:py-24 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        {/* Left Editorial Column */}
+        <div className="lg:col-span-7 space-y-7">
+          <div className="flex items-center gap-4">
+            <span className="block w-10 h-px bg-black/30" />
+            <p className="text-[11px] font-medium uppercase tracking-[0.28em] opacity-65">
+              {current.eyebrow}
+            </p>
+          </div>
 
           <h1
             key={`bh-${active}`}
-            className="font-display text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.08] tracking-tight mb-5"
+            className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-normal tracking-[-0.015em] leading-[1.08]"
           >
             {current.headline
               .split('\n')
@@ -196,14 +150,14 @@ export function BoutiqueHero({
                 <span key={lineIdx} className="block overflow-hidden">
                   <span
                     className="block"
-                    style={getHeadlineAnimation(heroSettings.animationStyle, lineIdx * 110)}
+                    style={getHeadlineAnimation(heroSettings.animationStyle, lineIdx * 120)}
                   >
                     {parseHeadlineLine(line).map((part, pIdx) =>
                       part.accent ? (
                         <em
                           key={pIdx}
-                          className="italic font-semibold"
-                          style={{ color: activeMedia ? theme.accentColor : theme.primaryColor }}
+                          className="italic font-normal"
+                          style={{ color: theme.primaryColor }}
                         >
                           {part.text}
                         </em>
@@ -216,87 +170,134 @@ export function BoutiqueHero({
               ))}
           </h1>
 
-          <p
-            className={`text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-8 ${
-              activeMedia ? 'text-white/85' : 'opacity-70'
-            }`}
-          >
+          <p className="text-[15px] sm:text-base opacity-65 max-w-md leading-[1.75] font-normal">
             {current.subtext}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center gap-6">
             <Link
               href={current.ctaHref}
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-semibold text-white shadow-sm hover:opacity-90 transition-opacity"
-              style={{ backgroundColor: activeMedia ? theme.primaryColor : theme.darkBgColor }}
+              className="inline-flex items-center gap-3 px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white transition-opacity hover:opacity-85"
+              style={{ backgroundColor: theme.darkBgColor }}
             >
               <span>{current.ctaLabel}</span>
-              <ArrowRight size={15} />
+              <ArrowRight size={14} strokeWidth={1.5} />
             </Link>
-            {current.cta2Label && current.cta2Href && (
+
+            {current.cta2Label && current.cta2Href ? (
               <Link
                 href={current.cta2Href}
-                className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold border transition-colors ${
-                  activeMedia
-                    ? 'border-white/40 text-white hover:bg-white/15'
-                    : 'border-black/15 hover:border-black/40'
-                }`}
+                className="text-[11px] font-semibold uppercase tracking-[0.22em] border-b border-black/40 pb-1 hover:opacity-65 transition-opacity"
               >
                 {current.cta2Label}
+              </Link>
+            ) : (
+              <Link
+                href={`${basePath}/shop`}
+                className="text-[11px] font-semibold uppercase tracking-[0.22em] border-b border-black/40 pb-1 hover:opacity-65 transition-opacity"
+              >
+                View Catalogue
               </Link>
             )}
           </div>
 
+          {/* Quiet editorial slide controls */}
           {hasMultiple && (
-            <div className="mt-8 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={prev}
-                aria-label="Previous slide"
-                className={`p-2 rounded-full border transition-colors cursor-pointer ${
-                  activeMedia
-                    ? 'border-white/30 text-white hover:bg-white/20'
-                    : 'border-black/15 hover:border-black/40'
-                }`}
-              >
-                <ChevronLeft size={14} />
-              </button>
-              <div className="flex items-center gap-1.5">
-                {Array.from({ length: totalSlides }).map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setActive(idx)}
-                    aria-label={`Go to slide ${idx + 1}`}
-                    className="h-2 rounded-full transition-all duration-300 cursor-pointer"
+            <div className="pt-8 border-t border-black/10 flex items-center justify-between max-w-md">
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] font-medium tracking-[0.2em] tabular-nums">
+                  0{active + 1}
+                </span>
+                <div className="w-24 h-px bg-black/15 relative overflow-hidden">
+                  <div
+                    className="h-full transition-all duration-500"
                     style={{
-                      width: idx === active ? 26 : 8,
-                      backgroundColor:
-                        idx === active
-                          ? activeMedia
-                            ? theme.accentColor
-                            : theme.primaryColor
-                          : activeMedia
-                            ? 'rgba(255,255,255,0.4)'
-                            : 'rgba(0,0,0,0.16)',
+                      width: `${((active + 1) / totalSlides) * 100}%`,
+                      backgroundColor: theme.darkBgColor,
                     }}
                   />
-                ))}
+                </div>
+                <span className="text-[11px] opacity-45 tracking-[0.2em] tabular-nums">
+                  0{totalSlides}
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={next}
-                aria-label="Next slide"
-                className={`p-2 rounded-full border transition-colors cursor-pointer ${
-                  activeMedia
-                    ? 'border-white/30 text-white hover:bg-white/20'
-                    : 'border-black/15 hover:border-black/40'
-                }`}
-              >
-                <ChevronRight size={14} />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={prev}
+                  aria-label="Previous slide"
+                  className="p-2 border border-black/15 hover:border-black/50 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft size={14} strokeWidth={1.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={next}
+                  aria-label="Next slide"
+                  className="p-2 border border-black/15 hover:border-black/50 transition-colors cursor-pointer"
+                >
+                  <ChevronRight size={14} strokeWidth={1.5} />
+                </button>
+              </div>
             </div>
           )}
+        </div>
+
+        {/* Right Classic Portrait Frame */}
+        <div className="lg:col-span-5">
+          <div className="relative p-2.5 border border-black/15 bg-white/50">
+            <div
+              className="relative aspect-[4/5] overflow-hidden"
+              style={{ backgroundColor: theme.surfaceColor }}
+            >
+              {activeMedia ? (
+                activeMedia.isVideo ? (
+                  <video
+                    key={activeMedia.url}
+                    src={activeMedia.url}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={activeMedia.url}
+                    src={activeMedia.url}
+                    alt={current.headline.replace(/\*/g, '').replace(/\n/g, ' ')}
+                    className="w-full h-full object-cover"
+                    style={{ animation: 'kenBurns 7s ease-out both' }}
+                  />
+                )
+              ) : featuredImg ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={featuredImg}
+                  alt={storeName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div
+                  className="relative w-full h-full flex flex-col items-center justify-center p-10 text-center"
+                  style={{
+                    background: `linear-gradient(160deg, ${theme.surfaceColor} 0%, ${theme.accentColor}14 100%)`,
+                  }}
+                >
+                  <div className="absolute inset-5 border border-black/10 pointer-events-none" />
+                  <p className="text-[10px] uppercase tracking-[0.35em] opacity-50 mb-4">
+                    Est. · Collection
+                  </p>
+                  <p className="font-display text-5xl italic font-normal tracking-tight opacity-85">
+                    {storeName.charAt(0).toUpperCase()}
+                  </p>
+                  <div className="w-8 h-px bg-black/25 my-5" />
+                  <p className="font-display text-xl tracking-wide">{storeName}</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
