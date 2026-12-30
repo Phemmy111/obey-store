@@ -4,16 +4,19 @@ import Link from 'next/link'
 import { formatPrice } from '@/lib/utils'
 import HeroSlider from '@/components/hero/HeroSlider'
 import { ProductCardActions } from '@/components/product/ProductCardActions'
+import { getCurrentStoreBasePath } from '@/lib/current-store'
+import { ArrowLeft } from 'lucide-react'
 
 export const revalidate = 60 // Revalidate every minute
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams
   
-  const [products, categories, sliderConfig] = await Promise.all([
+  const [products, categories, sliderConfig, basePath] = await Promise.all([
     getProducts(undefined, q),
     getCategories(),
-    getSliderConfig('/shop')
+    getSliderConfig('/shop'),
+    getCurrentStoreBasePath(),
   ])
 
   return (
@@ -29,7 +32,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           lines: ['Everything', 'In One', 'Place.'],
           highlight: 0,
           sub: 'Browse our complete catalog of curated products and latest arrivals.',
-          cta: { href: '/shop', label: 'Browse All' },
+          cta: { href: `${basePath}/shop`, label: 'Browse All' },
           accentX: '70%', accentY: '30%'
         }} />
       )}
@@ -37,13 +40,26 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       {/* ── HEADER ────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 mb-12" style={{ paddingTop: sliderConfig ? '4rem' : '100px' }}>
         <Reveal>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '1px solid rgba(13,13,13,0.1)', paddingBottom: '2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderBottom: '1px solid rgba(13,13,13,0.1)', paddingBottom: '2rem' }}>
             <div>
+              <Link
+                href={basePath || '/'}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest mb-4 opacity-70 hover:opacity-100 transition-opacity"
+                style={{ color: '#0D0D0D' }}
+              >
+                <ArrowLeft size={14} /> Home
+              </Link>
               <p style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.22em', color: '#B8882C', marginBottom: '0.75rem' }}>Collection</p>
               <h1 className="font-display font-bold" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', color: '#0D0D0D', lineHeight: 1.15 }}>
                 Shop All
               </h1>
             </div>
+            <Link
+              href={basePath || '/'}
+              className="cat-pill inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft size={13} /> Back to Home
+            </Link>
           </div>
         </Reveal>
 
@@ -51,7 +67,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <Reveal delay={0.1}>
           <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
             <Link 
-              href="/shop"
+              href={`${basePath}/shop`}
               style={{ padding: '0.5rem 1.25rem', backgroundColor: '#0D0D0D', color: '#fff', fontSize: '0.75rem', fontWeight: 600, borderRadius: '2px', textTransform: 'uppercase', letterSpacing: '0.08em' }}
             >
               All
@@ -59,7 +75,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             {categories.map((cat: any) => (
               <Link 
                 key={cat.id} 
-                href={`/shop/category/${cat.slug}`}
+                href={`${basePath}/shop/category/${cat.slug}`}
                 className="cat-pill"
               >
                 {cat.name}
@@ -82,7 +98,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             {products.map((product: any, i: number) => (
               <Reveal key={product.id} delay={0.1 + (i % 4) * 0.1}>
                 <Link 
-                  href={`/shop/${product.slug}`}
+                  href={`${basePath}/shop/${product.slug}`}
                   style={{ display: 'block' }}
                   className="group"
                 >
