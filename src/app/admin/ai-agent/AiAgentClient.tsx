@@ -132,12 +132,14 @@ export function AiAgentClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {settings.connected ? (
               <>
-                {settings.controlRoomUrl && (
+                {(settings.controlRoomUrl ||
+                  (settings.chatWidgetUrl &&
+                    /\/sso|\/control-room/i.test(settings.chatWidgetUrl))) && (
                   <a
-                    href={settings.controlRoomUrl}
+                    href={settings.controlRoomUrl || settings.chatWidgetUrl!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B8882C] text-white text-xs font-semibold hover:opacity-90"
