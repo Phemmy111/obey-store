@@ -23,7 +23,7 @@ export const DEFAULT_SITE_CONTACT: SiteContactSettings = {
   contactEmail: '',
 }
 
-export async function getSiteContactSettings(storeId?: string): Promise<SiteContactSettings> {
+export const getSiteContactSettings = cache(async (storeId?: string): Promise<SiteContactSettings> => {
   try {
     const row = storeId
       ? await queryOne<{ value: Partial<SiteContactSettings> | null }>(
@@ -46,7 +46,7 @@ export async function getSiteContactSettings(storeId?: string): Promise<SiteCont
     console.error('Error fetching site contact settings:', err)
     return DEFAULT_SITE_CONTACT
   }
-}
+})
 
 export interface DeliveryRate {
   state: string
@@ -62,7 +62,7 @@ export const DEFAULT_DELIVERY_RATES: DeliveryRate[] = [
   { state: 'Other States', feeKobo: 600000 },
 ]
 
-export async function getDeliveryRates(storeId?: string): Promise<DeliveryRate[]> {
+export const getDeliveryRates = cache(async (storeId?: string): Promise<DeliveryRate[]> => {
   try {
     const row = storeId
       ? await queryOne<{ value: DeliveryRate[] | null }>(
@@ -83,7 +83,7 @@ export async function getDeliveryRates(storeId?: string): Promise<DeliveryRate[]
     console.error('Error fetching delivery rates:', err)
     return DEFAULT_DELIVERY_RATES
   }
-}
+})
 
 export interface BankDetails {
   bankName: string
@@ -100,7 +100,7 @@ export const DEFAULT_BANK_DETAILS: BankDetails = {
     'Please use your Order Reference as the transfer narration and send your payment receipt on WhatsApp.',
 }
 
-export async function getBankDetails(storeId?: string): Promise<BankDetails> {
+export const getBankDetails = cache(async (storeId?: string): Promise<BankDetails> => {
   try {
     const row = storeId
       ? await queryOne<{ value: Partial<BankDetails> | null }>(
@@ -123,7 +123,7 @@ export async function getBankDetails(storeId?: string): Promise<BankDetails> {
     console.error('Error fetching bank details:', err)
     return DEFAULT_BANK_DETAILS
   }
-}
+})
 
 export type HeroAnimationStyle = 'mask' | 'fade' | 'slide' | 'zoom'
 
@@ -161,7 +161,7 @@ export const DEFAULT_HERO_SETTINGS: HeroSettings = {
   slides: [],
 }
 
-export async function getHeroSettings(storeId?: string): Promise<HeroSettings> {
+export const getHeroSettings = cache(async (storeId?: string): Promise<HeroSettings> => {
   try {
     const row = storeId
       ? await queryOne<{ value: Partial<HeroSettings> | null }>(
@@ -200,7 +200,7 @@ export async function getHeroSettings(storeId?: string): Promise<HeroSettings> {
     console.error('Error fetching hero settings:', err)
     return DEFAULT_HERO_SETTINGS
   }
-}
+})
 
 export interface FooterSettings {
   bio: string
@@ -216,7 +216,7 @@ export const DEFAULT_FOOTER_SETTINGS: FooterSettings = {
   showWhatsapp: true,
 }
 
-export async function getFooterSettings(storeId?: string): Promise<FooterSettings> {
+export const getFooterSettings = cache(async (storeId?: string): Promise<FooterSettings> => {
   try {
     const row = storeId
       ? await queryOne<{ value: Partial<FooterSettings> | null }>(
@@ -242,7 +242,7 @@ export async function getFooterSettings(storeId?: string): Promise<FooterSetting
     console.error('Error fetching footer settings:', err)
     return DEFAULT_FOOTER_SETTINGS
   }
-}
+})
 
 import {
   DEFAULT_THEME_SETTINGS,
