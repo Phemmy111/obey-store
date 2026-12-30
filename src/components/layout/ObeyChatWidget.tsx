@@ -27,6 +27,10 @@ export function ObeyChatWidget({
     ? `https://wa.me/${cleanedWa}?text=${encodeURIComponent(`Hi ${storeName}, I have a question.`)}`
     : null
 
+  const isEmbeddableChatUrl =
+    Boolean(chatWidgetUrl) &&
+    !/\/integrations\/obey-store\/sso|\/control-room/i.test(chatWidgetUrl || '')
+
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {open && (
@@ -56,9 +60,9 @@ export function ObeyChatWidget({
           </div>
 
           {/* Body */}
-          {chatWidgetUrl ? (
+          {isEmbeddableChatUrl ? (
             <iframe
-              src={chatWidgetUrl}
+              src={chatWidgetUrl!}
               title={`${agentName} - ${storeName}`}
               className="w-full h-[420px] border-0 bg-white"
               allow="clipboard-write"
