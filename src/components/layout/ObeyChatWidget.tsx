@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { MessageCircle, X, ExternalLink } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { MessageCircle, X, Send, Loader2 } from 'lucide-react'
 
 interface ObeyChatWidgetProps {
   agentName: string
@@ -10,6 +10,11 @@ interface ObeyChatWidgetProps {
   whatsappNumber?: string | null
   storeName: string
   primaryColor?: string
+}
+
+interface ChatMsg {
+  role: 'user' | 'assistant'
+  content: string
 }
 
 export function ObeyChatWidget({
@@ -21,6 +26,14 @@ export function ObeyChatWidget({
   primaryColor = '#E85D75',
 }: ObeyChatWidgetProps) {
   const [open, setOpen] = useState(false)
+  const initialGreeting =
+    welcomeMessage || 'Hi! How can I help you find a product or check your order today?'
+  const [messages, setMessages] = useState<ChatMsg[]>([
+    { role: 'assistant', content: initialGreeting },
+  ])
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   const cleanedWa = whatsappNumber ? whatsappNumber.replace(/[^\d]/g, '') : ''
   const waHref = cleanedWa
@@ -33,16 +46,61 @@ export function ObeyChatWidget({
       chatWidgetUrl || ''
     )
 
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [messages, sending, open])
+
+  const sendMessage = async (text: string) => {
+    const trimmed = text.trim()
+    if (!trimmed || sending) return
+
+    const nextHistory: ChatMsg[] = [...messages, { role: 'user', content: trimmed }]
+    setMessages(nextHistory)
+    setInput('')
+    setSending(true)
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: trimmed,
+          history: nextHistory.slice(-8),
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      const reply =
+        res.ok && data?.reply
+          ? String(data.reply)
+          : "Sorry, I couldn't answer that right now. Please try again in a moment."
+      setMessages((prev) => [...prev, { role: 'assistant', content: reply }])
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: 'Connection issue. Please try sending your message again.',
+        },
+      ])
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const quickPrompts = ['What products do you have?', 'Show categories', 'Delivery info']
+
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {open && (
         <div
           className="w-[340px] max-w-[calc(100vw-2.5rem)] rounded-2xl overflow-hidden shadow-2xl border border-black/10 bg-white text-[#1A1F26] flex flex-col"
-          style={{ maxHeight: 'min(520px, calc(100vh - 6.5rem))' }}
+          style={{ height: 'min(480px, calc(100vh - 6.5rem))' }}
         >
           {/* Header */}
           <div
-            className="px-4 py-3.5 text-white flex items-center justify-between"
+            className="px-4 py-3 text-white flex items-center justify-between shrink-0"
             style={{ backgroundColor: primaryColor }}
           >
             <div className="min-w-0">
@@ -51,14 +109,28 @@ export function ObeyChatWidget({
               </p>
               <p className="text-[11px] text-white/85 truncate">{storeName}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close chat"
-              className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <X size={15} />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {waHref && (
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Chat on WhatsApp"
+                  aria-label="Chat on WhatsApp"
+                  className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                >
+                  <MessageCircle size={14} />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close chat"
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
           </div>
 
           {/* Body */}
@@ -66,32 +138,86 @@ export function ObeyChatWidget({
             <iframe
               src={chatWidgetUrl!}
               title={`${agentName} - ${storeName}`}
-              className="w-full h-[420px] border-0 bg-white"
+              className="w-full flex-1 border-0 bg-white"
               allow="clipboard-write"
             />
           ) : (
-            <div className="p-4 flex flex-col gap-4">
-              <div className="rounded-xl bg-black/[0.04] p-3.5 text-sm leading-relaxed text-[#1A1F26]">
-                {welcomeMessage ||
-                  'Hi! How can I help you find a product or check your order today?'}
+            <>
+              <div
+                ref={scrollRef}
+                className="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-[#FAF9F7]"
+              >
+                {messages.map((msg, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap ${
+                        msg.role === 'user'
+                          ? 'text-white rounded-br-sm'
+                          : 'bg-white border border-black/10 text-[#1A1F26] rounded-bl-sm shadow-sm'
+                      }`}
+                      style={
+                        msg.role === 'user' ? { backgroundColor: primaryColor } : undefined
+                      }
+                    >
+                      {msg.content}
+                    </div>
+                  </div>
+                ))}
+
+                {sending && (
+                  <div className="flex justify-start">
+                    <div className="bg-white border border-black/10 rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs text-black/60 inline-flex items-center gap-1.5 shadow-sm">
+                      <Loader2 size={12} className="animate-spin" />
+                      Typing...
+                    </div>
+                  </div>
+                )}
+
+                {messages.length === 1 && !sending && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {quickPrompts.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => sendMessage(p)}
+                        className="px-2.5 py-1 rounded-full text-[11px] bg-white border border-black/15 hover:border-black/35 text-[#1A1F26] transition-colors cursor-pointer"
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              {waHref && (
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white hover:opacity-90 transition-opacity"
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  sendMessage(input)
+                }}
+                className="p-2.5 border-t border-black/10 bg-white flex items-center gap-2 shrink-0"
+              >
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask about products, prices, delivery..."
+                  className="flex-1 px-3 py-2 rounded-xl bg-black/[0.04] text-xs outline-none focus:ring-1 focus:ring-black/20"
+                  disabled={sending}
+                />
+                <button
+                  type="submit"
+                  disabled={sending || !input.trim()}
+                  aria-label="Send message"
+                  className="w-8 h-8 rounded-xl text-white flex items-center justify-center disabled:opacity-40 cursor-pointer shrink-0 transition-opacity"
                   style={{ backgroundColor: primaryColor }}
                 >
-                  <MessageCircle size={15} />
-                  Chat on WhatsApp
-                  <ExternalLink size={12} />
-                </a>
-              )}
-              <p className="text-[10px] text-center opacity-45">
-                Powered by Obey Business
-              </p>
-            </div>
+                  <Send size={14} />
+                </button>
+              </form>
+            </>
           )}
         </div>
       )}
