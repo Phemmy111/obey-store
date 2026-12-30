@@ -245,26 +245,42 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                 </div>
                 <div className="border-2 border-dashed border-[#E8E5DF] rounded-xl p-8 flex flex-col items-center justify-center text-center bg-[#F5F4F0]/50">
                   {selectedFiles.length > 0 ? (
-                    <div className="flex gap-4 flex-wrap justify-center">
+                    <div className="flex gap-4 flex-wrap justify-center w-full">
                       {selectedFiles.map((f, i) => {
-                        const isVideo = f.type.startsWith('video/')
+                        const isVideo = f.type.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|avi|mkv)$/i.test(f.name)
                         const objectUrl = URL.createObjectURL(f)
+                        const sizeMb = (f.size / (1024 * 1024)).toFixed(1)
                         return (
-                          <div key={i} className="relative w-24 h-24 rounded-lg bg-black/5 overflow-hidden flex items-center justify-center border border-[#E8E5DF]">
-                            {isVideo ? (
-                              <video src={objectUrl} className="w-full h-full object-cover opacity-80" muted />
-                            ) : (
-                              <img src={objectUrl} className="w-full h-full object-cover" />
-                            )}
-                            <div className="absolute top-1 left-1 text-white drop-shadow-md">
-                              {isVideo ? <Video size={12} /> : <ImageIcon size={12} />}
+                          <div key={`${f.name}-${f.size}-${i}`} className="w-28 flex flex-col gap-1">
+                            <div className="relative w-28 h-28 rounded-lg bg-black/80 overflow-hidden flex items-center justify-center border border-[#E8E5DF]">
+                              {isVideo ? (
+                                <video
+                                  src={`${objectUrl}#t=0.1`}
+                                  className="w-full h-full object-cover"
+                                  muted
+                                  playsInline
+                                  preload="metadata"
+                                />
+                              ) : (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={objectUrl} alt={f.name} className="w-full h-full object-cover" />
+                              )}
+                              <div className="absolute top-1 left-1 bg-black/60 text-white p-1 rounded">
+                                {isVideo ? <Video size={12} /> : <ImageIcon size={12} />}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedFiles(prev => prev.filter((_, idx) => idx !== i))
+                                  URL.revokeObjectURL(objectUrl)
+                                }}
+                                className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-sm text-red-500 hover:bg-red-50"
+                              >
+                                <X size={12} />
+                              </button>
                             </div>
-                            <button onClick={() => {
-                              setSelectedFiles(prev => prev.filter((_, idx) => idx !== i))
-                              URL.revokeObjectURL(objectUrl)
-                            }} className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-sm text-red-500 hover:bg-red-50">
-                              <X size={12} />
-                            </button>
+                            <p className="text-[11px] font-medium text-[#0D0D0D] truncate">{f.name}</p>
+                            <p className="text-[10px] text-[#7A7069]">{isVideo ? 'Video' : 'Image'} · {sizeMb} MB</p>
                           </div>
                         )
                       })}
