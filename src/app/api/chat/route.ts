@@ -68,13 +68,23 @@ function buildFallbackReply(
     }
   }
 
-  // Price / cheap / featured fallback
-  if (/price|cost|how much|available|in stock|recommend|popular|new/.test(q) && products.length > 0) {
-    const sample = products
-      .slice(0, 4)
-      .map((p: any) => `• ${p.name} — ${p.priceFormatted}`)
-      .join('\n')
-    return `Here are a few items currently available at ${store.name}:\n${sample}\n\nBrowse all products at ${store.pages.shop}.`
+  // Product listing / price / featured fallback
+  if (
+    /product|item|sell|list|show|buy|price|cost|how much|available|in stock|recommend|popular|new|what do you have/.test(
+      q
+    )
+  ) {
+    if (products.length > 0) {
+      const sample = products
+        .slice(0, 6)
+        .map(
+          (p: any) =>
+            `• ${p.name} — ${p.priceFormatted}${p.inStock === false ? ' (Out of stock)' : ''}`
+        )
+        .join('\n')
+      return `Here are products currently available at ${store.name}:\n${sample}\n\nBrowse all products at ${store.pages.shop}.`
+    }
+    return `${store.name} is still adding products to the catalog. You can check back soon or visit ${store.pages.shop}.`
   }
 
   return `I'm happy to help with ${store.name}! You can ask me about our products, prices, categories, availability, or delivery. You can also browse the store directly at ${store.pages.shop}.`
