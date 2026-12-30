@@ -13,7 +13,7 @@ async function verifyStoreAdminManager() {
   const [user, store] = await Promise.all([currentUser(), getCurrentAdminStore()])
   if (!store) throw new Error('Store not found.')
   const email = user?.emailAddresses?.[0]?.emailAddress?.toLowerCase()
-  const isOwner = store.owner_user_id === userId || (email && store.email?.toLowerCase() === email)
+  const isOwner = store.owner_id === userId || (email && store.email?.toLowerCase() === email)
   const isSuper = Boolean(email && SUPER_ADMINS.includes(email))
   if (!isOwner && !isSuper) {
     throw new Error('Only the store owner can manage store admins.')
