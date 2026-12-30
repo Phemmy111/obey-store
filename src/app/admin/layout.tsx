@@ -32,6 +32,14 @@ export default async function AdminLayout({
           <div className="flex justify-center mb-4">
             <UserButton />
           </div>
+          <div className="flex justify-center mb-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/obey-store-logo.jpg"
+              alt="Obey Store"
+              className="w-12 h-12 rounded-xl object-cover shadow-sm"
+            />
+          </div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#8F6A1B]">
             Obey Store
           </p>

@@ -30,10 +30,15 @@ export const metadata: Metadata = {
     'ecommerce',
     'Nigeria',
   ],
+  icons: {
+    icon: '/obey-store-logo.jpg',
+    apple: '/obey-store-logo.jpg',
+  },
   openGraph: {
     siteName: 'Obey Store',
     locale: 'en_NG',
     type: 'website',
+    images: [{ url: '/obey-store-logo.jpg', width: 1024, height: 1024, alt: 'Obey Store' }],
   },
 }
 
