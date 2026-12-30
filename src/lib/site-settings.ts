@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { queryOne } from '@/lib/db'
 
 export interface SiteContactSettings {
@@ -248,7 +249,7 @@ import {
   type ThemeSettings,
 } from '@/lib/theme-presets'
 
-export async function getThemeSettings(storeId?: string): Promise<ThemeSettings> {
+export const getThemeSettings = cache(async (storeId?: string): Promise<ThemeSettings> => {
   try {
     const row = storeId
       ? await queryOne<{ value: Partial<ThemeSettings> | null }>(
@@ -271,5 +272,5 @@ export async function getThemeSettings(storeId?: string): Promise<ThemeSettings>
     console.error('Error fetching theme settings:', err)
     return DEFAULT_THEME_SETTINGS
   }
-}
+})
 
