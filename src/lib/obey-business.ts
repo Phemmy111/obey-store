@@ -78,14 +78,17 @@ export async function buildStoreContext(store: Store) {
     query<any>(
       `SELECT p.id, p.name, p.slug, p.description, p.price_kobo, p.stock_qty, p.is_active,
               c.name AS category_name,
-              (SELECT url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_primary DESC, pi.id ASC LIMIT 1) AS image_url
+              (SELECT url FROM product_media pi WHERE pi.product_id = p.id ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1) AS image_url
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
        WHERE p.store_id = $1 AND p.is_active = true
        ORDER BY p.created_at DESC
        LIMIT 200`,
       [store.id]
-    ).catch(() => []),
+    ).catch((err) => {
+      console.error('buildStoreContext products query failed:', err)
+      return []
+    }),
     query<any>(
       `SELECT id, name, slug, description
        FROM categories
