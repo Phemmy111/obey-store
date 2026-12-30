@@ -62,8 +62,8 @@ function MinimalHeader(props: TemplateHeaderProps) {
 
   return (
     <header
-      className="sticky top-0 inset-x-0 z-50 border-b border-black/10"
-      style={{ backgroundColor, color: textColor }}
+      className="sticky top-0 inset-x-0 z-50 border-b border-black/10 backdrop-blur-md"
+      style={{ backgroundColor: `${backgroundColor}E6`, color: textColor }}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">

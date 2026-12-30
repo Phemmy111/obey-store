@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
+import { SignOutButton, UserButton, useUser } from '@clerk/nextjs'
 import { createStoreAction, type OnboardingState } from './actions'
 
 const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
@@ -18,6 +19,8 @@ function toSlug(value: string) {
 }
 
 export default function OnboardingPage() {
+  const { user } = useUser()
+  const currentEmail = user?.primaryEmailAddress?.emailAddress
   const [state, formAction, isPending] = useActionState(
     createStoreAction,
     initialState
@@ -57,6 +60,28 @@ export default function OnboardingPage() {
       </Link>
 
       <div className="w-full max-w-lg bg-white border border-neutral-200 rounded-2xl p-5 sm:p-8 shadow-sm">
+        <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <UserButton />
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+                Signed in as
+              </p>
+              <p className="truncate text-xs font-medium text-neutral-900">
+                {currentEmail || 'Current account'}
+              </p>
+            </div>
+          </div>
+          <SignOutButton redirectUrl="/sign-in">
+            <button
+              type="button"
+              className="shrink-0 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors cursor-pointer"
+            >
+              Switch account
+            </button>
+          </SignOutButton>
+        </div>
+
         <div className="mb-6 sm:mb-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#8F6A1B]">
             Obey Store
