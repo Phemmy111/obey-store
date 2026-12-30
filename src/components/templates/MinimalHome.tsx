@@ -16,6 +16,7 @@ export default function MinimalHome({
   store,
   theme,
   heroSettings,
+  sliderConfig,
   categories,
   products,
   basePath,
@@ -29,12 +30,13 @@ export default function MinimalHome({
 
   return (
     <div style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}>
-      {/* ── Hero: Asymmetric Swiss Grid (supports configured heroSettings.slides) ── */}
+      {/* ── Hero: Asymmetric Swiss Grid (supports configured heroSettings.slides + sliderConfig.media) ── */}
       <MinimalHero
         storeName={store.name}
         tagline={store.tagline}
         theme={theme}
         heroSettings={heroSettings}
+        sliderConfig={sliderConfig}
         featured={featured}
         featuredImg={featuredImg}
         productCount={products.length}

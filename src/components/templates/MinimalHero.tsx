@@ -54,6 +54,7 @@ export function MinimalHero({
   tagline,
   theme,
   heroSettings,
+  sliderConfig,
   featured,
   featuredImg,
   productCount,
@@ -64,6 +65,7 @@ export function MinimalHero({
   tagline?: string | null
   theme: ThemeSettings
   heroSettings: HeroSettings
+  sliderConfig?: any
   featured: any
   featuredImg?: string
   productCount: number
@@ -71,20 +73,25 @@ export function MinimalHero({
   basePath: string
 }) {
   const slides = buildSlides(storeName, tagline, heroSettings, basePath)
+  const mediaSlides: Array<{ url: string; isVideo?: boolean }> = Array.isArray(sliderConfig?.media)
+    ? sliderConfig.media.filter((m: any) => m?.url)
+    : []
+  const totalSlides = Math.max(slides.length, mediaSlides.length, 1)
   const [active, setActive] = useState(0)
-  const hasMultiple = slides.length > 1
-  const current = slides[active] ?? slides[0]
+  const hasMultiple = totalSlides > 1
+  const current = slides[active % slides.length] ?? slides[0]
+  const activeMedia = mediaSlides.length > 0 ? mediaSlides[active % mediaSlides.length] : null
 
   useEffect(() => {
     if (!hasMultiple) return
     const timer = setInterval(() => {
-      setActive((prev) => (prev + 1) % slides.length)
+      setActive((prev) => (prev + 1) % totalSlides)
     }, 6000)
     return () => clearInterval(timer)
-  }, [hasMultiple, slides.length])
+  }, [hasMultiple, totalSlides])
 
-  const prev = () => setActive((i) => (i - 1 + slides.length) % slides.length)
-  const next = () => setActive((i) => (i + 1) % slides.length)
+  const prev = () => setActive((i) => (i - 1 + totalSlides) % totalSlides)
+  const next = () => setActive((i) => (i + 1) % totalSlides)
 
   return (
     <section className="border-b border-black/10">
@@ -136,11 +143,11 @@ export function MinimalHero({
             )}
           </div>
 
-          {/* Slide controls when store owner configured multiple hero slides */}
+          {/* Slide controls when store owner configured multiple hero slides or media */}
           {hasMultiple && (
             <div className="flex items-center gap-4 pt-1">
               <div className="flex items-center gap-1.5">
-                {slides.map((_, idx) => (
+                {Array.from({ length: totalSlides }).map((_, idx) => (
                   <button
                     key={idx}
                     type="button"
@@ -182,13 +189,33 @@ export function MinimalHero({
           </div>
         </div>
 
-        {/* Right Featured Frame */}
+        {/* Right Featured Frame — prioritizes configured homepage sliderConfig.media */}
         <div className="lg:col-span-6">
           <div
             className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] rounded-2xl overflow-hidden border border-black/10 group"
             style={{ backgroundColor: theme.surfaceColor }}
           >
-            {featuredImg ? (
+            {activeMedia ? (
+              activeMedia.isVideo ? (
+                <video
+                  key={activeMedia.url}
+                  src={activeMedia.url}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={activeMedia.url}
+                  src={activeMedia.url}
+                  alt={current.headline.replace(/\n/g, ' ')}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              )
+            ) : featuredImg ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={featuredImg}
@@ -202,7 +229,7 @@ export function MinimalHero({
               </div>
             )}
 
-            {featured && (
+            {featured && !activeMedia && (
               <Link
                 href={`${basePath}/shop/${featured.slug}`}
                 className="absolute bottom-4 left-4 right-4 sm:left-5 sm:right-5 rounded-xl border border-black/10 px-4 py-3.5 flex items-center justify-between gap-4 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5"
