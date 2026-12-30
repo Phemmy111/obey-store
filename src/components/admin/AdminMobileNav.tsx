@@ -35,6 +35,7 @@ export default function AdminMobileNav({
     { href: '/admin/delivery', label: '🚚 Delivery' },
     { href: '/admin/transactions', label: '💳 Transactions' },
     { href: '/admin/admins', label: '🔐 Admins' },
+    { href: '/admin/ai-agent', label: '🤖 AI Agent' },
     { href: '/admin/settings', label: '🎨 Branding & Settings' },
   ]
 
