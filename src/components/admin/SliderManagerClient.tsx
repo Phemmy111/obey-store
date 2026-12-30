@@ -1,18 +1,40 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, X, Video, Image as ImageIcon, Loader2, Trash2 } from 'lucide-react'
+import { Plus, Pencil, X, Video, Image as ImageIcon, Loader2, Trash2 } from 'lucide-react'
 import { saveMediaSliders } from '@/app/admin/media-sliders/actions'
 
 export function SliderManagerClient({ initialSliders, categories }: { initialSliders: any[], categories: any[] }) {
   const [sliders, setSliders] = useState<any[]>(initialSliders)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editingSliderId, setEditingSliderId] = useState<string | null>(null)
+  const [existingMedia, setExistingMedia] = useState<any[]>([])
   
   const [targetPage, setTargetPage] = useState('/')
   const [transition, setTransition] = useState('fade')
   const [duration, setDuration] = useState('5000')
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+
+  const openNewModal = () => {
+    setEditingSliderId(null)
+    setExistingMedia([])
+    setTargetPage('/')
+    setTransition('fade')
+    setDuration('5000')
+    setSelectedFiles([])
+    setIsModalOpen(true)
+  }
+
+  const openEditModal = (slider: any) => {
+    setEditingSliderId(slider.id)
+    setExistingMedia(Array.isArray(slider.media) ? [...slider.media] : [])
+    setTargetPage(slider.targetPage || '/')
+    setTransition(slider.transition || 'fade')
+    setDuration(String(slider.duration || 5000))
+    setSelectedFiles([])
+    setIsModalOpen(true)
+  }
 
   const targetOptions = [
     { value: '/', label: 'Homepage Background Slider (/)' },
@@ -41,26 +63,40 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
         }
       }
 
-      const newSlider = {
-        id: crypto.randomUUID(),
-        targetPage,
-        transition,
-        duration: parseInt(duration),
-        media: newMedia
-      }
-
-      // If a slider for this target already exists, replace it, otherwise add it
-      const existingIndex = sliders.findIndex(s => s.targetPage === targetPage)
       let updatedSliders = [...sliders]
-      if (existingIndex >= 0) {
-        updatedSliders[existingIndex] = {
-          ...updatedSliders[existingIndex],
-          transition,
-          duration: parseInt(duration),
-          media: [...updatedSliders[existingIndex].media, ...newMedia]
-        }
+      if (editingSliderId) {
+        updatedSliders = updatedSliders.map(s =>
+          s.id === editingSliderId
+            ? {
+                ...s,
+                targetPage,
+                transition,
+                duration: parseInt(duration) || 5000,
+                media: [...existingMedia, ...newMedia],
+              }
+            : s
+        )
       } else {
-        updatedSliders.push(newSlider)
+        const newSlider = {
+          id: crypto.randomUUID(),
+          targetPage,
+          transition,
+          duration: parseInt(duration) || 5000,
+          media: newMedia
+        }
+
+        // If a slider for this target already exists, append to it; otherwise add it
+        const existingIndex = updatedSliders.findIndex(s => s.targetPage === targetPage)
+        if (existingIndex >= 0) {
+          updatedSliders[existingIndex] = {
+            ...updatedSliders[existingIndex],
+            transition,
+            duration: parseInt(duration) || 5000,
+            media: [...updatedSliders[existingIndex].media, ...newMedia]
+          }
+        } else {
+          updatedSliders.push(newSlider)
+        }
       }
 
       const saveResult = await saveMediaSliders(updatedSliders)
@@ -72,6 +108,8 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
 
       setSliders(updatedSliders)
       setIsModalOpen(false)
+      setEditingSliderId(null)
+      setExistingMedia([])
       setSelectedFiles([])
     } catch (err: any) {
       console.error(err)
@@ -122,7 +160,7 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
           <p className="text-[#7A7069] text-sm">Select a target to configure its slider.</p>
         </div>
         <button 
-          onClick={() => setIsModalOpen(true)}
+          onClick={openNewModal}
           className="bg-[#22c55e] hover:bg-[#1ea850] text-white px-5 py-2.5 rounded-md font-bold text-sm flex items-center gap-2 transition"
         >
           <Plus size={16} /> New Slider
@@ -144,23 +182,40 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                     <span className="bg-[#F5F4F0] text-[#7A7069] px-2 py-1 rounded text-xs font-bold uppercase tracking-wider">{slider.media.length} items</span>
                   </div>
                 </div>
-                <button onClick={() => handleDeleteSlider(slider.id)} className="text-red-500 hover:bg-red-50 p-2 rounded-md transition">
-                  <Trash2 size={18} />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(slider)}
+                    title="Edit slider"
+                    className="text-[#0D0D0D] hover:bg-[#F5F4F0] p-2 rounded-md transition"
+                  >
+                    <Pencil size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSlider(slider.id)}
+                    title="Delete slider"
+                    className="text-red-500 hover:bg-red-50 p-2 rounded-md transition"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
               </div>
 
               <div className="flex gap-4 overflow-x-auto pb-2">
                 {slider.media.map((m: any, idx: number) => (
                   <div key={idx} className="relative w-32 h-32 flex-shrink-0 rounded-lg overflow-hidden border border-black/10 group bg-black">
                     {m.isVideo ? (
-                      <video src={m.url} className="w-full h-full object-cover opacity-80" muted />
+                      <video src={m.url} className="w-full h-full object-cover opacity-80" muted playsInline preload="metadata" />
                     ) : (
-                      <img src={m.url} className="w-full h-full object-cover" />
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={m.url} alt="" className="w-full h-full object-cover" />
                     )}
                     <div className="absolute top-2 left-2 text-white drop-shadow-md">
                       {m.isVideo ? <Video size={14} /> : <ImageIcon size={14} />}
                     </div>
                     <button 
+                      type="button"
                       onClick={() => handleDeleteMedia(slider.id, idx)}
                       className="absolute inset-0 bg-red-600/80 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition"
                     >
@@ -183,13 +238,43 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl flex flex-col max-h-[90vh]">
             <div className="flex justify-between items-center p-6 border-b border-[#E8E5DF]">
-              <h2 className="text-xl font-bold">Configure Slider</h2>
+              <h2 className="text-xl font-bold">{editingSliderId ? 'Edit Slider' : 'Configure Slider'}</h2>
               <button onClick={() => setIsModalOpen(false)} className="text-[#7A7069] hover:bg-black/5 p-2 rounded-full">
                 <X size={20} />
               </button>
             </div>
             
             <div className="p-6 overflow-y-auto flex-1">
+              {editingSliderId && existingMedia.length > 0 && (
+                <div className="mb-6">
+                  <label className="block text-sm font-bold text-[#0D0D0D] mb-2">
+                    Current Media ({existingMedia.length})
+                  </label>
+                  <div className="flex gap-3 flex-wrap">
+                    {existingMedia.map((m: any, idx: number) => (
+                      <div key={`${m.url}-${idx}`} className="relative w-24 h-24 rounded-lg overflow-hidden border border-[#E8E5DF] bg-black">
+                        {m.isVideo ? (
+                          <video src={m.url} className="w-full h-full object-cover opacity-80" muted playsInline preload="metadata" />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={m.url} alt="" className="w-full h-full object-cover" />
+                        )}
+                        <div className="absolute top-1 left-1 bg-black/60 text-white p-1 rounded">
+                          {m.isVideo ? <Video size={11} /> : <ImageIcon size={11} />}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setExistingMedia(prev => prev.filter((_, i) => i !== idx))}
+                          title="Remove item"
+                          className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-sm text-red-500 hover:bg-red-50"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div>
                   <label className="block text-sm font-bold text-[#0D0D0D] mb-2">Target Page</label>

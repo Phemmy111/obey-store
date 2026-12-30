@@ -308,12 +308,12 @@ export default function ProductDetailClient({ product, relatedProducts }: { prod
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.875rem' }}>
                   <p style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.18em', color: '#1A1F26', margin: 0 }}>
                     Size
-                    {selectedSize && <span style={{ fontWeight: 400, color: '#E85D75', textTransform: 'none', letterSpacing: 0, marginLeft: '0.5rem' }}>— {selectedSize}</span>}
+                    {selectedSize && <span style={{ fontWeight: 400, color: 'var(--color-store-primary, #E85D75)', textTransform: 'none', letterSpacing: 0, marginLeft: '0.5rem' }}>— {selectedSize}</span>}
                   </p>
                   <button
                     type="button"
                     onClick={() => setSizeGuideOpen(true)}
-                    style={{ fontSize: '0.75rem', fontWeight: 600, color: '#E85D75', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
+                    style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-store-primary, #E85D75)', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
                   >
                     Size Guide
                   </button>
@@ -577,7 +577,7 @@ export default function ProductDetailClient({ product, relatedProducts }: { prod
               <button
                 type="button"
                 onClick={() => setSizeGuideOpen(false)}
-                className="text-sm font-semibold text-[#6B7280] hover:text-[#E85D75]"
+                className="text-sm font-semibold text-[#6B7280] hover:text-[var(--color-store-primary,#E85D75)]"
               >
                 Close
               </button>
@@ -587,7 +587,7 @@ export default function ProductDetailClient({ product, relatedProducts }: { prod
             </p>
             <div className="space-y-5 text-xs">
               <div>
-                <h4 className="font-bold uppercase tracking-wider text-[#E85D75] mb-2">Wears (Male &amp; Female)</h4>
+                <h4 className="font-bold uppercase tracking-wider text-[var(--color-store-primary,#E85D75)] mb-2">Wears (Male &amp; Female)</h4>
                 <div className="grid grid-cols-5 gap-2 text-center font-medium bg-[#FAF8F5] p-3 rounded">
                   <div><span className="block font-bold">S</span>UK 6–8</div>
                   <div><span className="block font-bold">M</span>UK 10–12</div>
@@ -597,7 +597,7 @@ export default function ProductDetailClient({ product, relatedProducts }: { prod
                 </div>
               </div>
               <div>
-                <h4 className="font-bold uppercase tracking-wider text-[#E85D75] mb-2">Shoes (EU / UK)</h4>
+                <h4 className="font-bold uppercase tracking-wider text-[var(--color-store-primary,#E85D75)] mb-2">Shoes (EU / UK)</h4>
                 <div className="grid grid-cols-4 gap-2 text-center font-medium bg-[#FAF8F5] p-3 rounded">
                   <div>EU 37 / UK 4</div>
                   <div>EU 38 / UK 5</div>
