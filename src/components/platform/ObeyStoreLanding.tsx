@@ -10,9 +10,17 @@ export default function ObeyStoreLanding() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="font-display text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 font-display text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
           >
-            Obey <span className="gold-shimmer">Store</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/obey-store-logo.jpg"
+              alt="Obey Store"
+              className="w-8 h-8 rounded-lg object-cover shadow-sm"
+            />
+            <span>
+              Obey <span className="gold-shimmer">Store</span>
+            </span>
           </Link>
 
           <nav className="flex items-center gap-1.5 sm:gap-3 shrink-0">

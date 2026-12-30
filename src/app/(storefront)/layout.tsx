@@ -14,9 +14,19 @@ export async function generateMetadata(): Promise<Metadata> {
         'Create a no-code online storefront for your business on your own subdomain.',
     }
   }
+  const iconUrl = store.logo_url || '/obey-store-logo.jpg'
   return {
     title: store.name,
     description: store.tagline || `Shop ${store.name} online.`,
+    icons: {
+      icon: iconUrl,
+      apple: iconUrl,
+    },
+    openGraph: {
+      title: store.name,
+      description: store.tagline || `Shop ${store.name} online.`,
+      images: [{ url: iconUrl, alt: store.name }],
+    },
   }
 }
 
