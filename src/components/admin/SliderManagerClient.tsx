@@ -223,7 +223,7 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                   <label className="cursor-pointer text-sm font-bold text-[#B8882C] hover:underline flex items-center gap-1">
                     <Plus size={14} /> Add Media
                     <input 
-                      type="file" multiple accept="image/*,video/mp4" className="hidden" 
+                      type="file" multiple accept="image/*,video/*" className="hidden" 
                       onChange={e => {
                         if (e.target.files) setSelectedFiles(prev => [...prev, ...Array.from(e.target.files!)])
                       }}
@@ -259,7 +259,7 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                   ) : (
                     <>
                       <ImageIcon size={32} className="text-[#7A7069] mb-3 opacity-30" />
-                      <p className="text-[#7A7069] text-sm">Click "Add Media" to upload images or MP4 videos.</p>
+                      <p className="text-[#7A7069] text-sm">Click "Add Media" to upload images or videos.</p>
                     </>
                   )}
                 </div>
