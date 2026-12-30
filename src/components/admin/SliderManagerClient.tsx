@@ -34,7 +34,10 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
           if (!res.ok || !data.url) {
             throw new Error(`Failed to upload ${file.name}: ${data.error || 'Upload failed'}`)
           }
-          newMedia.push({ url: data.url, isVideo: file.type.startsWith('video/') })
+          const isVideo =
+            file.type.startsWith('video/') ||
+            /\.(mp4|mov|webm|m4v|3gp|avi|mkv)$/i.test(file.name)
+          newMedia.push({ url: data.url, isVideo })
         }
       }
 
@@ -235,10 +238,12 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                     <label className="cursor-pointer text-sm font-bold text-[#B8882C] hover:underline flex items-center gap-1">
                       <Video size={14} /> Add Video
                       <input
-                        type="file" multiple accept="video/*" className="hidden"
+                        type="file" accept="video/mp4,video/quicktime,video/webm,video/*" className="hidden"
                         onChange={e => {
                           const picked = Array.from(e.target.files || [])
-                          if (picked.length > 0) setSelectedFiles(prev => [...prev, ...picked])
+                          if (picked.length > 0) {
+                            setSelectedFiles(prev => [...prev, ...picked])
+                          }
                           e.target.value = ''
                         }}
                       />
