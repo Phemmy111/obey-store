@@ -19,30 +19,24 @@ function buildFallbackReply(
 
   // Delivery / shipping
   if (/deliver|ship|shipping|dispatch|location|address|how long/.test(q)) {
-    const deliveryNote =
-      policies?.delivery && typeof policies.delivery === 'object'
-        ? JSON.stringify(policies.delivery).slice(0, 260)
-        : null
-    return deliveryNote
-      ? `For delivery details at ${store.name}, visit ${store.pages.delivery}. We also share updates at checkout and via WhatsApp.`
-      : `You can view our delivery options and timelines at ${store.pages.delivery}, or proceed to checkout to see rates for your location.`
+    return `You can check our Delivery page in the menu for timelines and rates, or proceed to checkout to see delivery options for your location.`
   }
 
   // Order lookup
   if (/order|track|tracking|where is my/.test(q)) {
-    return `To check your order status, please share your order reference number or reach out via WhatsApp${store.whatsappNumber ? ` (${store.whatsappNumber})` : ''} with your order email so we can pull it up right away.`
+    return `To check your order status, please share your order reference number or message us on WhatsApp${store.whatsappNumber ? ` (${store.whatsappNumber})` : ''} with your order email.`
   }
 
   // Categories
   if (/categor|collection|what do you sell|menu|catalog|shop/.test(q)) {
     if (categories.length === 0) {
-      return `You can browse everything available at ${store.name} here: ${store.pages.shop}`
+      return `You can browse all our items right here in the Shop section.`
     }
     const list = categories
       .slice(0, 8)
       .map((c: any) => c.name)
       .join(', ')
-    return `At ${store.name}, we carry: ${list}. Browse the full catalog at ${store.pages.shop}.`
+    return `At ${store.name}, we carry: ${list}. Ask me about any category to see what's available.`
   }
 
   // Product matching by keywords
@@ -64,7 +58,7 @@ function buildFallbackReply(
         (p: any) =>
           `• ${p.name} — ${p.priceFormatted}${p.inStock === false ? ' (Out of stock)' : ' (In stock)'}`
       )
-      return `Here are matching items at ${store.name}:\n${lines.join('\n')}\n\nYou can browse or order them at ${store.pages.shop}.`
+      return `Here are matching items at ${store.name}:\n${lines.join('\n')}`
     }
   }
 
@@ -82,12 +76,12 @@ function buildFallbackReply(
             `• ${p.name} — ${p.priceFormatted}${p.inStock === false ? ' (Out of stock)' : ''}`
         )
         .join('\n')
-      return `Here are products currently available at ${store.name}:\n${sample}\n\nBrowse all products at ${store.pages.shop}.`
+      return `Here are products currently available at ${store.name}:\n${sample}`
     }
-    return `${store.name} is still adding products to the catalog. You can check back soon or visit ${store.pages.shop}.`
+    return `${store.name} is still adding products to the catalog. Please check back soon!`
   }
 
-  return `I'm happy to help with ${store.name}! You can ask me about our products, prices, categories, availability, or delivery. You can also browse the store directly at ${store.pages.shop}.`
+  return `I'm happy to help with ${store.name}! You can ask me about our products, prices, categories, availability, or delivery.`
 }
 
 export async function POST(req: NextRequest) {
@@ -111,7 +105,7 @@ export async function POST(req: NextRequest) {
     const systemPrompt = [
       `You are the helpful, friendly AI shopping assistant for "${context.store.name}".`,
       context.store.tagline ? `Store tagline: ${context.store.tagline}` : '',
-      `Currency: ${context.store.currency}. Store URL: ${context.store.url}. Shop URL: ${context.store.pages.shop}. Delivery URL: ${context.store.pages.delivery}.`,
+      `Currency: ${context.store.currency}.`,
       `Categories: ${context.categories.map((c: any) => c.name).join(', ') || 'None listed'}.`,
       `Products (${context.products.length}):\n${context.products
         .slice(0, 40)
