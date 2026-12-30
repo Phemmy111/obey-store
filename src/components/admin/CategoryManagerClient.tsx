@@ -16,10 +16,21 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
     active: true
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [slugTouched, setSlugTouched] = useState(false)
+
+  const toSlug = (value: string) =>
+    value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
 
   const handleOpenModal = (category: any = null) => {
     if (category) {
       setEditingCategory(category)
+      setSlugTouched(true)
       setFormData({
         name: category.name,
         slug: category.slug,
@@ -28,6 +39,7 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
       })
     } else {
       setEditingCategory(null)
+      setSlugTouched(false)
       setFormData({
         name: '',
         slug: '',
@@ -41,6 +53,7 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
   const handleCloseModal = () => {
     setIsModalOpen(false)
     setEditingCategory(null)
+    setSlugTouched(false)
   }
 
   const handleSave = async (e: React.FormEvent) => {
@@ -220,7 +233,14 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
                   type="text"
                   required
                   value={formData.name}
-                  onChange={e => setFormData({...formData, name: e.target.value})}
+                  onChange={e => {
+                    const name = e.target.value
+                    setFormData(prev => ({
+                      ...prev,
+                      name,
+                      slug: !slugTouched ? toSlug(name) : prev.slug,
+                    }))
+                  }}
                   className="w-full bg-black/40 border border-white/10 rounded-md py-2 px-3 text-sm text-white focus:outline-none focus:border-[#B8882C] focus:ring-1 focus:ring-[#B8882C]"
                 />
               </div>
@@ -231,10 +251,13 @@ export default function CategoryManagerClient({ initialCategories }: { initialCa
                   type="text"
                   required
                   value={formData.slug}
-                  onChange={e => setFormData({...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')})}
+                  onChange={e => {
+                    setSlugTouched(true)
+                    setFormData({...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')})
+                  }}
                   className="w-full bg-black/40 border border-white/10 rounded-md py-2 px-3 text-sm text-white focus:outline-none focus:border-[#B8882C] focus:ring-1 focus:ring-[#B8882C]"
                 />
-                <p className="text-[10px] text-white/40 mt-1">e.g., "rings", "diamond-necklaces"</p>
+                <p className="text-[10px] text-white/40 mt-1">Auto-generated from name (editable) — e.g., &quot;rings&quot;, &quot;diamond-necklaces&quot;</p>
               </div>
 
               <div>
