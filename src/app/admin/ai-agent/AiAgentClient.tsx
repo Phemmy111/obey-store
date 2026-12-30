@@ -135,9 +135,9 @@ export function AiAgentClient({
           <div className="flex items-center gap-2">
             {settings.connected ? (
               <>
-                {settings.chatWidgetUrl && (
+                {settings.controlRoomUrl && (
                   <a
-                    href={settings.chatWidgetUrl}
+                    href={settings.controlRoomUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B8882C] text-white text-xs font-semibold hover:opacity-90"

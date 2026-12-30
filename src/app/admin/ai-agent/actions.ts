@@ -41,6 +41,7 @@ export async function connectObeyBusiness(
     let workspaceSlug = next.workspaceSlug || store.slug
     let workspaceId = next.workspaceId || `store_${store.id.slice(0, 8)}`
     let chatWidgetUrl = next.chatWidgetUrl || null
+    let controlRoomUrl = next.controlRoomUrl || null
 
     if (apiUrl && secret) {
       const res = await fetch(`${apiUrl}/api/obey/integrations/obey-store/connect`, {
@@ -73,6 +74,7 @@ export async function connectObeyBusiness(
       workspaceId = data.workspaceId || workspaceId
       chatWidgetUrl =
         data.chatWidgetUrl === undefined ? chatWidgetUrl : (data.chatWidgetUrl || null)
+      controlRoomUrl = data.controlRoomUrl || controlRoomUrl
     }
 
     const saved: ObeyBusinessIntegrationSettings = {
@@ -81,6 +83,7 @@ export async function connectObeyBusiness(
       workspaceSlug,
       workspaceId,
       chatWidgetUrl,
+      controlRoomUrl,
       lastSyncedAt: new Date().toISOString(),
     }
     await saveObeyBusinessSettings(store.id, saved)

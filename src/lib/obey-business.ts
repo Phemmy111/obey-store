@@ -7,6 +7,7 @@ export interface ObeyBusinessIntegrationSettings {
   workspaceSlug: string | null
   workspaceId: string | null
   chatWidgetUrl: string | null
+  controlRoomUrl: string | null
   lastSyncedAt: string | null
   syncProducts: boolean
   syncPolicies: boolean
@@ -21,6 +22,7 @@ export const DEFAULT_OBEY_BUSINESS_SETTINGS: ObeyBusinessIntegrationSettings = {
   workspaceSlug: null,
   workspaceId: null,
   chatWidgetUrl: null,
+  controlRoomUrl: null,
   lastSyncedAt: null,
   syncProducts: true,
   syncPolicies: true,
