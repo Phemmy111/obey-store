@@ -258,26 +258,43 @@ export function BoutiqueHero({
 
         {/* Bottom-right slide controls */}
         {hasMultiple && (
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="text-[11px] font-semibold tracking-[0.2em] text-white/75 tabular-nums">
-              0{active + 1} / 0{totalSlides}
-            </span>
-            <button
-              type="button"
-              onClick={prev}
-              aria-label="Previous slide"
-              className="w-10 h-10 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Next slide"
-              className="w-10 h-10 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
-            >
-              <ChevronRight size={16} />
-            </button>
+          <div className="flex flex-col items-start md:items-end gap-3 shrink-0">
+            <div className="flex items-center gap-1.5">
+              {Array.from({ length: totalSlides }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  className="h-1 rounded-full transition-all duration-300 cursor-pointer"
+                  style={{
+                    width: i === active ? 28 : 10,
+                    backgroundColor: i === active ? theme.accentColor : 'rgba(255,255,255,0.4)',
+                  }}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-semibold tracking-[0.2em] text-white/75 tabular-nums">
+                0{active + 1} / 0{totalSlides}
+              </span>
+              <button
+                type="button"
+                onClick={prev}
+                aria-label="Previous slide"
+                className="w-10 h-10 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={next}
+                aria-label="Next slide"
+                className="w-10 h-10 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
         )}
       </div>

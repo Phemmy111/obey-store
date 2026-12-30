@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, BadgeCheck, MessageCircle, ShieldCheck, Truck } from 'lucide-react'
-import HeroSlider from '@/components/hero/HeroSlider'
+import { LuxuryDarkHero } from './LuxuryDarkHero'
 import { formatPrice } from '@/lib/utils'
 import { QuickAddButton } from './QuickAddButton'
 import type { TemplateHomeProps } from './types'
@@ -21,13 +21,23 @@ export default function LuxuryDarkHome({
   products,
   basePath,
 }: TemplateHomeProps) {
+  const featured = products[0]
+  const featuredImg = getProductImage(featured)
   const spotlight = products[1] || products[0]
   const spotlightImg = getProductImage(spotlight)
 
   return (
     <div style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}>
       {/* 1. Dramatic Full-Bleed Hero */}
-      <HeroSlider sliderConfig={sliderConfig} store={store} heroSettings={heroSettings} />
+      <LuxuryDarkHero
+        storeName={store.name}
+        tagline={store.tagline}
+        theme={theme}
+        heroSettings={heroSettings}
+        sliderConfig={sliderConfig}
+        featuredImg={featuredImg}
+        basePath={basePath}
+      />
 
       {/* 2. Dark Hairline 4-Column Trust Bar */}
       <section className="border-y border-white/10" style={{ backgroundColor: theme.surfaceColor }}>

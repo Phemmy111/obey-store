@@ -50,7 +50,7 @@ body {
 }
 
 /* ── Focus ───────────────────────────────────────────────────────────────── */
-:focus-visible { outline: 2px solid #E85D75; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-store-primary, #E85D75); outline-offset: 3px; }
 
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -63,8 +63,8 @@ body {
 
 /* ══════════════════════════════════════════════════════════════════════════
    HERO CTA BUTTONS
-   Primary  = coral/rose pink fill, white text
-   Outline  = warm gold border, gold text
+   Primary  = store primary fill, white text
+   Outline  = store accent border, accent text
    Both get a left-sweep fill on hover and a visible focus ring.
    ══════════════════════════════════════════════════════════════════════════ */
 .hero-btn-primary {
@@ -72,9 +72,9 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.875rem 1.75rem;
-  background-color: #E85D75;
+  background-color: var(--color-store-primary, #E85D75);
   color: #FFFFFF;
-  border: 2px solid #E85D75;
+  border: 2px solid var(--color-store-primary, #E85D75);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -87,7 +87,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background-color: #C9415A;
+  background-color: color-mix(in srgb, var(--color-store-primary, #E85D75) 82%, #000000);
   transform: translateX(-100%);
   transition: transform 0.35s ease;
   z-index: 0;

@@ -199,7 +199,7 @@ export default function BoutiqueHome({
                     background: hasImage ? theme.darkBgColor : fallbacks[idx % fallbacks.length],
                   }}
                 >
-                  {hasImage && (
+                  {hasImage ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -209,6 +209,13 @@ export default function BoutiqueHome({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15" />
                     </>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none select-none absolute -bottom-4 right-4 font-display text-[6.5rem] font-normal leading-none text-white/[0.08]"
+                    >
+                      0{idx + 1}
+                    </span>
                   )}
 
                   <div className="relative z-10 flex items-center justify-between">
