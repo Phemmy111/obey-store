@@ -226,7 +226,8 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                       <input
                         type="file" multiple accept="image/*" className="hidden"
                         onChange={e => {
-                          if (e.target.files) setSelectedFiles(prev => [...prev, ...Array.from(e.target.files!)])
+                          const picked = Array.from(e.target.files || [])
+                          if (picked.length > 0) setSelectedFiles(prev => [...prev, ...picked])
                           e.target.value = ''
                         }}
                       />
@@ -236,7 +237,8 @@ export function SliderManagerClient({ initialSliders, categories }: { initialSli
                       <input
                         type="file" multiple accept="video/*" className="hidden"
                         onChange={e => {
-                          if (e.target.files) setSelectedFiles(prev => [...prev, ...Array.from(e.target.files!)])
+                          const picked = Array.from(e.target.files || [])
+                          if (picked.length > 0) setSelectedFiles(prev => [...prev, ...picked])
                           e.target.value = ''
                         }}
                       />
