@@ -1,6 +1,7 @@
 'use server'
 
 import { query, queryOne } from '@/lib/db'
+import { getCurrentStorefront } from '@/lib/current-store'
 import { formatPrice } from '@/lib/utils'
 import { auth } from '@clerk/nextjs/server'
 
@@ -73,11 +74,13 @@ export async function verifyAndSaveOrder(payload: CheckoutPayload): Promise<{
       phone: payload.customerPhone,
       address: payload.deliveryAddress,
     }
+    const store = await getCurrentStorefront()
     const order = await queryOne<{ id: string }>(
-      `INSERT INTO orders (customer_id, payment_reference, customer_email, total_amount_kobo, delivery_fee_kobo, shipping_address, status, updated_at)
-       VALUES ($1, $2, $3, $4, 0, $5::jsonb, 'paid', NOW())
+      `INSERT INTO orders (store_id, customer_id, payment_reference, customer_email, total_amount_kobo, delivery_fee_kobo, shipping_address, status, updated_at)
+       VALUES ($1, $2, $3, $4, $5, 0, $6::jsonb, 'paid', NOW())
        RETURNING id`,
       [
+        store?.id || null,
         userId || null,
         payload.reference,
         payload.customerEmail,
@@ -147,11 +150,13 @@ export async function createDirectTransferOrder(payload: Omit<CheckoutPayload, '
       address: payload.deliveryAddress,
     }
 
+    const store = await getCurrentStorefront()
     const order = await queryOne<{ id: string }>(
-      `INSERT INTO orders (customer_id, payment_reference, customer_email, total_amount_kobo, delivery_fee_kobo, shipping_address, status, updated_at)
-       VALUES ($1, $2, $3, $4, 0, $5::jsonb, 'pending', NOW())
+      `INSERT INTO orders (store_id, customer_id, payment_reference, customer_email, total_amount_kobo, delivery_fee_kobo, shipping_address, status, updated_at)
+       VALUES ($1, $2, $3, $4, $5, 0, $6::jsonb, 'pending', NOW())
        RETURNING id`,
       [
+        store?.id || null,
         userId || null,
         reference,
         payload.customerEmail,
