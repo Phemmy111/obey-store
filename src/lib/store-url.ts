@@ -9,10 +9,11 @@ export function isPathBasedDomain(domain: string = ROOT_DOMAIN): boolean {
 
 export function getStoreDisplayHost(slug: string, domain: string = ROOT_DOMAIN): string {
   const cleanSlug = slug || 'your-store'
-  if (isPathBasedDomain(domain)) {
-    return `${domain}/store/${cleanSlug}`
+  const cleanDomain = domain.replace(/^www\./i, '')
+  if (isPathBasedDomain(cleanDomain)) {
+    return `${cleanDomain}/store/${cleanSlug}`
   }
-  return `${cleanSlug}.${domain}`
+  return `${cleanSlug}.${cleanDomain}`
 }
 
 export function getStoreUrl(slug: string, domain: string = ROOT_DOMAIN): string {
