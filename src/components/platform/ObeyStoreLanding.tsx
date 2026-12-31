@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
+const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.site'
 
 export default function ObeyStoreLanding() {
   return (

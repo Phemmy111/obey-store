@@ -1,4 +1,4 @@
-export const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com')
+export const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.site')
   .replace(/^https?:\/\//, '')
   .replace(/\/+$/, '')
 

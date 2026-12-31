@@ -5,7 +5,7 @@ import { useActionState, useState } from 'react'
 import { SignOutButton, UserButton, useUser } from '@clerk/nextjs'
 import { createStoreAction, type OnboardingState } from './actions'
 
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
+const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.site'
 
 const initialState: OnboardingState = {}
 

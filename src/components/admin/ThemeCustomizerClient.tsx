@@ -113,7 +113,7 @@ function DetailedPreview({
         ]
 
   const visibleProducts = isMobile ? displayProducts.slice(0, 4) : displayProducts.slice(0, 6)
-  const fakeDomain = `${storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'my-store'}.obeystore.com`
+  const fakeDomain = `${storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'my-store'}.obeystore.site`
   const heroEyebrow = heroSettings.eyebrow?.trim() || storeName
   const heroHeadline = (heroSettings.headline?.trim() || `Welcome to ${storeName}`).replace(/\*/g, '')
   const heroSubtext = heroSettings.subtext?.trim() || storeTagline || `Discover quality products curated by ${storeName}.`

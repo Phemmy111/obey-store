@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 
 const isProtectedRoute = createRouteMatcher(['/admin(.*)', '/onboarding(.*)', '/super-admin(.*)'])
 
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
+const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.site'
 
 function extractSubdomain(host: string): string | null {
   const hostname = host.split(':')[0].toLowerCase()
@@ -14,7 +14,7 @@ function extractSubdomain(host: string): string | null {
     return sub && sub !== 'www' ? sub : null
   }
 
-  // Production: e.g. bhetthy.obeystore.com
+  // Production: e.g. bhetthy.obeystore.site
   const rootDomain = ROOT_DOMAIN.split(':')[0].toLowerCase()
   if (hostname.endsWith(`.${rootDomain}`)) {
     const sub = hostname.slice(0, -(rootDomain.length + 1))
@@ -29,7 +29,7 @@ export default clerkMiddleware(async (auth, req) => {
   const subdomain = extractSubdomain(host)
   const { pathname } = req.nextUrl
 
-  // Storefront subdomain request (e.g. bhetthy.obeystore.com)
+  // Storefront subdomain request (e.g. bhetthy.obeystore.site)
   if (subdomain && !pathname.startsWith('/api')) {
     const requestHeaders = new Headers(req.headers)
     requestHeaders.set('x-store-slug', subdomain)

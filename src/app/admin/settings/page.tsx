@@ -9,7 +9,7 @@ import { BankDetailsClient } from '@/components/admin/BankDetailsClient'
 
 export const dynamic = 'force-dynamic'
 
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
+const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.site'
 
 export default async function AdminSettingsPage() {
   const store = await getCurrentAdminStore()
