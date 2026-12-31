@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { query } from '@/lib/db'
 import { getStoreDisplayHost, getStoreUrl, ROOT_DOMAIN } from '@/lib/store-url'
-import { toggleStoreActiveAction } from './actions'
+import { enterStoreAdminAction, toggleStoreActiveAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -191,24 +191,35 @@ export default async function SuperAdminPage() {
                         <span className="text-xs text-neutral-500 truncate">
                           {store.email || '—'}
                         </span>
-                        <form action={toggleStoreActiveAction} className="shrink-0">
-                          <input type="hidden" name="storeId" value={store.id} />
-                          <input
-                            type="hidden"
-                            name="nextActive"
-                            value={String(!store.is_active)}
-                          />
-                          <button
-                            type="submit"
-                            className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
-                              store.is_active
-                                ? 'border-red-200 text-red-700 hover:bg-red-50'
-                                : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                            }`}
-                          >
-                            {store.is_active ? 'Suspend' : 'Activate'}
-                          </button>
-                        </form>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <form action={enterStoreAdminAction}>
+                            <input type="hidden" name="storeId" value={store.id} />
+                            <button
+                              type="submit"
+                              className="text-xs font-medium px-3 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                            >
+                              Manage
+                            </button>
+                          </form>
+                          <form action={toggleStoreActiveAction}>
+                            <input type="hidden" name="storeId" value={store.id} />
+                            <input
+                              type="hidden"
+                              name="nextActive"
+                              value={String(!store.is_active)}
+                            />
+                            <button
+                              type="submit"
+                              className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+                                store.is_active
+                                  ? 'border-red-200 text-red-700 hover:bg-red-50'
+                                  : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                              }`}
+                            >
+                              {store.is_active ? 'Suspend' : 'Activate'}
+                            </button>
+                          </form>
+                        </div>
                       </div>
                     </div>
                   )
@@ -268,24 +279,35 @@ export default async function SuperAdminPage() {
                             </span>
                           </td>
                           <td className="px-6 py-4 text-right">
-                            <form action={toggleStoreActiveAction}>
-                              <input type="hidden" name="storeId" value={store.id} />
-                              <input
-                                type="hidden"
-                                name="nextActive"
-                                value={String(!store.is_active)}
-                              />
-                              <button
-                                type="submit"
-                                className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
-                                  store.is_active
-                                    ? 'border-red-200 text-red-700 hover:bg-red-50'
-                                    : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                                }`}
-                              >
-                                {store.is_active ? 'Suspend' : 'Activate'}
-                              </button>
-                            </form>
+                            <div className="inline-flex items-center gap-2">
+                              <form action={enterStoreAdminAction}>
+                                <input type="hidden" name="storeId" value={store.id} />
+                                <button
+                                  type="submit"
+                                  className="text-xs font-medium px-3 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                                >
+                                  Manage
+                                </button>
+                              </form>
+                              <form action={toggleStoreActiveAction}>
+                                <input type="hidden" name="storeId" value={store.id} />
+                                <input
+                                  type="hidden"
+                                  name="nextActive"
+                                  value={String(!store.is_active)}
+                                />
+                                <button
+                                  type="submit"
+                                  className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+                                    store.is_active
+                                      ? 'border-red-200 text-red-700 hover:bg-red-50'
+                                      : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                                  }`}
+                                >
+                                  {store.is_active ? 'Suspend' : 'Activate'}
+                                </button>
+                              </form>
+                            </div>
                           </td>
                         </tr>
                       )

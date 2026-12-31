@@ -61,6 +61,13 @@ export async function getStoreBySlug(slug: string): Promise<Store | null> {
   )
 }
 
+export async function getStoreById(id: string): Promise<Store | null> {
+  return queryOne<Store>(
+    `SELECT * FROM public.stores WHERE id = $1 LIMIT 1`,
+    [id]
+  )
+}
+
 export async function getStoresByOwner(ownerId: string): Promise<Store[]> {
   return query<Store>(
     `SELECT * FROM public.stores WHERE owner_id = $1 ORDER BY created_at DESC`,

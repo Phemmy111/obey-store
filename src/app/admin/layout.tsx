@@ -3,8 +3,8 @@ import { auth, currentUser } from '@clerk/nextjs/server'
 import { SignOutButton, UserButton } from '@clerk/nextjs'
 import { LogOut } from 'lucide-react'
 import Link from 'next/link'
-import { getCurrentAdminStore } from '@/lib/current-store'
-
+import { getCurrentAdminStore, isSuperAdminImpersonating } from '@/lib/current-store'
+import { exitStoreAdminAction } from '@/app/super-admin/actions'
 import { getStoreUrl, getStoreDisplayHost } from '@/lib/store-url'
 import AdminMobileNav from '@/components/admin/AdminMobileNav'
 
@@ -24,7 +24,10 @@ export default async function AdminLayout({
 
   if (!email) redirect('/')
 
-  const store = await getCurrentAdminStore()
+  const [store, impersonating] = await Promise.all([
+    getCurrentAdminStore(),
+    isSuperAdminImpersonating(),
+  ])
   if (!store) {
     return (
       <main className="min-h-screen bg-[#FAF8F5] flex items-center justify-center px-4 py-12">
@@ -147,6 +150,21 @@ export default async function AdminLayout({
 
       {/* Main content */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
+        {impersonating && (
+          <div className="bg-[#0D0D0D] text-white px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs shrink-0">
+            <span className="truncate">
+              Super Admin Mode — managing <strong className="text-[#C89B3C]">{store.name}</strong>
+            </span>
+            <form action={exitStoreAdminAction} className="shrink-0">
+              <button
+                type="submit"
+                className="text-xs font-medium px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                ← Control Room
+              </button>
+            </form>
+          </div>
+        )}
         <header className="bg-white border-b border-[var(--color-border)] px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
             <AdminMobileNav
