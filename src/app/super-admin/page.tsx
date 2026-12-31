@@ -1,12 +1,13 @@
 import { auth, currentUser } from '@clerk/nextjs/server'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { query } from '@/lib/db'
+import { getStoreDisplayHost, getStoreUrl, ROOT_DOMAIN } from '@/lib/store-url'
 import { toggleStoreActiveAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.com'
 const DEFAULT_SUPER_ADMINS = ['femiadeleke2020@gmail.com']
 
 function getSuperAdminEmails(): string[] {
@@ -44,6 +45,12 @@ export default async function SuperAdminPage() {
     redirect('/')
   }
 
+  const headerStore = await headers()
+  const activeHost =
+    headerStore.get('x-forwarded-host') ||
+    headerStore.get('host') ||
+    ROOT_DOMAIN
+
   let stores: StoreRow[] = []
   let dbError: string | null = null
 
@@ -68,34 +75,34 @@ export default async function SuperAdminPage() {
   return (
     <main className="min-h-screen bg-neutral-50 text-neutral-900">
       <header className="bg-black text-white border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="font-bold text-lg tracking-tight">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span className="font-bold text-base sm:text-lg tracking-tight whitespace-nowrap">
               Obey <span className="text-[#C89B3C]">Store</span>
             </span>
-            <span className="text-xs uppercase tracking-widest bg-white/10 text-white/80 px-2.5 py-1 rounded">
+            <span className="text-[10px] sm:text-xs uppercase tracking-widest bg-white/10 text-white/80 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded whitespace-nowrap">
               Control Room
             </span>
           </div>
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex items-center gap-3 sm:gap-4 text-xs shrink-0">
             <span className="text-white/60 hidden sm:inline">{email}</span>
-            <Link href="/" className="text-white/80 hover:text-white">
+            <Link href="/" className="text-white/80 hover:text-white whitespace-nowrap">
               ← Home
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-6 py-10 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8">
         <div>
-          <h1 className="text-2xl font-bold">Platform Overview</h1>
-          <p className="text-sm text-neutral-600 mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold">Platform Overview</h1>
+          <p className="text-xs sm:text-sm text-neutral-600 mt-1">
             Monitor and manage all businesses running on Obey Store.
           </p>
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[
             { label: 'Total Stores', value: totalStores },
             { label: 'Active Stores', value: activeStores },
@@ -104,12 +111,12 @@ export default async function SuperAdminPage() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="bg-white border border-neutral-200 rounded-xl p-5"
+              className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5"
             >
-              <p className="text-xs uppercase tracking-wider text-neutral-500">
+              <p className="text-[11px] sm:text-xs uppercase tracking-wider text-neutral-500">
                 {stat.label}
               </p>
-              <p className="text-3xl font-bold mt-2">{stat.value}</p>
+              <p className="text-2xl sm:text-3xl font-bold mt-1.5 sm:mt-2">{stat.value}</p>
             </div>
           ))}
         </div>
@@ -120,63 +127,42 @@ export default async function SuperAdminPage() {
           </div>
         )}
 
-        {/* Stores Table */}
+        {/* Stores List */}
         <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-neutral-200 flex items-center justify-between">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-200 flex items-center justify-between">
             <h2 className="font-semibold text-sm">Registered Stores</h2>
             <span className="text-xs text-neutral-500">{totalStores} total</span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-neutral-50 text-xs uppercase text-neutral-500 border-b border-neutral-200">
-                <tr>
-                  <th className="px-6 py-3">Store</th>
-                  <th className="px-6 py-3">Owner Email</th>
-                  <th className="px-6 py-3">Template</th>
-                  <th className="px-6 py-3">Products</th>
-                  <th className="px-6 py-3">Orders</th>
-                  <th className="px-6 py-3">Status</th>
-                  <th className="px-6 py-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-100">
-                {stores.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={7}
-                      className="px-6 py-10 text-center text-neutral-500"
-                    >
-                      No stores registered yet.
-                    </td>
-                  </tr>
-                ) : (
-                  stores.map((store) => (
-                    <tr key={store.id} className="hover:bg-neutral-50">
-                      <td className="px-6 py-4">
-                        <div className="font-medium text-neutral-900">
-                          {store.name}
+          {stores.length === 0 ? (
+            <div className="px-6 py-10 text-center text-sm text-neutral-500">
+              No stores registered yet.
+            </div>
+          ) : (
+            <>
+              {/* Mobile Card View */}
+              <div className="md:hidden divide-y divide-neutral-100">
+                {stores.map((store) => {
+                  const storeUrl = getStoreUrl(store.slug, activeHost)
+                  const storeDisplayHost = getStoreDisplayHost(store.slug, activeHost)
+                  return (
+                    <div key={store.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-neutral-900 truncate">
+                            {store.name}
+                          </div>
+                          <a
+                            href={storeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-[#9A7420] hover:underline break-all"
+                          >
+                            {storeDisplayHost} ↗
+                          </a>
                         </div>
-                        <a
-                          href={`https://${store.slug}.${ROOT_DOMAIN}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-[#9A7420] hover:underline"
-                        >
-                          {store.slug}.{ROOT_DOMAIN} ↗
-                        </a>
-                      </td>
-                      <td className="px-6 py-4 text-neutral-600">
-                        {store.email || '—'}
-                      </td>
-                      <td className="px-6 py-4 capitalize text-neutral-600">
-                        {store.template_id}
-                      </td>
-                      <td className="px-6 py-4">{store.product_count}</td>
-                      <td className="px-6 py-4">{store.order_count}</td>
-                      <td className="px-6 py-4">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          className={`inline-flex shrink-0 items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
                             store.is_active
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : 'bg-red-50 text-red-700 border border-red-200'
@@ -184,9 +170,28 @@ export default async function SuperAdminPage() {
                         >
                           {store.is_active ? 'Active' : 'Suspended'}
                         </span>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <form action={toggleStoreActiveAction}>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-xs bg-neutral-50 rounded-lg p-2.5">
+                        <div>
+                          <div className="text-neutral-400 uppercase text-[10px]">Template</div>
+                          <div className="capitalize font-medium text-neutral-800 truncate">{store.template_id}</div>
+                        </div>
+                        <div>
+                          <div className="text-neutral-400 uppercase text-[10px]">Products</div>
+                          <div className="font-medium text-neutral-800">{store.product_count}</div>
+                        </div>
+                        <div>
+                          <div className="text-neutral-400 uppercase text-[10px]">Orders</div>
+                          <div className="font-medium text-neutral-800">{store.order_count}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span className="text-xs text-neutral-500 truncate">
+                          {store.email || '—'}
+                        </span>
+                        <form action={toggleStoreActiveAction} className="shrink-0">
                           <input type="hidden" name="storeId" value={store.id} />
                           <input
                             type="hidden"
@@ -204,13 +209,92 @@ export default async function SuperAdminPage() {
                             {store.is_active ? 'Suspend' : 'Activate'}
                           </button>
                         </form>
-                      </td>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-neutral-50 text-xs uppercase text-neutral-500 border-b border-neutral-200">
+                    <tr>
+                      <th className="px-6 py-3">Store</th>
+                      <th className="px-6 py-3">Owner Email</th>
+                      <th className="px-6 py-3">Template</th>
+                      <th className="px-6 py-3">Products</th>
+                      <th className="px-6 py-3">Orders</th>
+                      <th className="px-6 py-3">Status</th>
+                      <th className="px-6 py-3 text-right">Action</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    {stores.map((store) => {
+                      const storeUrl = getStoreUrl(store.slug, activeHost)
+                      const storeDisplayHost = getStoreDisplayHost(store.slug, activeHost)
+                      return (
+                        <tr key={store.id} className="hover:bg-neutral-50">
+                          <td className="px-6 py-4">
+                            <div className="font-medium text-neutral-900">
+                              {store.name}
+                            </div>
+                            <a
+                              href={storeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-[#9A7420] hover:underline"
+                            >
+                              {storeDisplayHost} ↗
+                            </a>
+                          </td>
+                          <td className="px-6 py-4 text-neutral-600">
+                            {store.email || '—'}
+                          </td>
+                          <td className="px-6 py-4 capitalize text-neutral-600">
+                            {store.template_id}
+                          </td>
+                          <td className="px-6 py-4">{store.product_count}</td>
+                          <td className="px-6 py-4">{store.order_count}</td>
+                          <td className="px-6 py-4">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                store.is_active
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-red-50 text-red-700 border border-red-200'
+                              }`}
+                            >
+                              {store.is_active ? 'Active' : 'Suspended'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            <form action={toggleStoreActiveAction}>
+                              <input type="hidden" name="storeId" value={store.id} />
+                              <input
+                                type="hidden"
+                                name="nextActive"
+                                value={String(!store.is_active)}
+                              />
+                              <button
+                                type="submit"
+                                className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+                                  store.is_active
+                                    ? 'border-red-200 text-red-700 hover:bg-red-50'
+                                    : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                                }`}
+                              >
+                                {store.is_active ? 'Suspend' : 'Activate'}
+                              </button>
+                            </form>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </main>
