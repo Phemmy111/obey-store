@@ -57,7 +57,7 @@ export default async function StorefrontLayout({
     getObeyBusinessSettings(store.id).catch(() => null),
   ])
   const navCategories = categories.map((c: any) => ({ name: c.name, slug: c.slug }))
-  const resolvedPrimary = theme.primaryColor || store.primary_color || '#E85D75'
+  const resolvedPrimary = theme.primaryColor || store.primary_color || '#1E293B'
 
   return (
     <div

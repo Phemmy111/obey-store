@@ -25,7 +25,7 @@ export function ObeyChatWidget({
   whatsappNumber,
   storeName,
   storeSlug,
-  primaryColor = '#E85D75',
+  primaryColor = '#1E293B',
 }: ObeyChatWidgetProps) {
   const [open, setOpen] = useState(false)
   const initialGreeting =

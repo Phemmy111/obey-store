@@ -54,7 +54,7 @@ import { useRouter } from 'next/navigation'
 export default function Header({
   storeName = 'Store',
   logoUrl = null,
-  primaryColor = '#E85D75',
+  primaryColor = '#1E293B',
   categories = [],
   basePath = '',
 }: HeaderProps) {

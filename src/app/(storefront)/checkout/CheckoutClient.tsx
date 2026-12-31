@@ -452,7 +452,7 @@ export default function CheckoutClient({
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid #E5E0D8' }}>
                   <span style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#1A1F26' }}>Total</span>
-                  <span style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-store-primary, #E85D75)' }}>{formatPrice(total)}</span>
+                  <span style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-store-primary, #1E293B)' }}>{formatPrice(total)}</span>
                 </div>
               </div>
             </div>

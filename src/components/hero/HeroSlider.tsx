@@ -62,9 +62,9 @@ export interface HeroSettingsProp {
 }
 
 const SLIDE_GRADIENTS = [
-  'radial-gradient(ellipse at 75% 50%, color-mix(in srgb, var(--color-store-primary, #2D1A22) 38%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
-  'radial-gradient(ellipse at 25% 55%, color-mix(in srgb, var(--color-store-accent, #261D14) 30%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
-  'radial-gradient(ellipse at 55% 25%, color-mix(in srgb, var(--color-store-primary, #2B1720) 32%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
+  'radial-gradient(ellipse at 75% 50%, color-mix(in srgb, var(--color-store-primary, #1E293B) 38%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
+  'radial-gradient(ellipse at 25% 55%, color-mix(in srgb, var(--color-store-accent, #C89B3C) 22%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
+  'radial-gradient(ellipse at 55% 25%, color-mix(in srgb, var(--color-store-primary, #111827) 32%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
 ]
 
 function prefixStoreHref(href: string, basePath: string): string {

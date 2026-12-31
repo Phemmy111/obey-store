@@ -19,7 +19,7 @@ export default async function Footer({
 
   const storeName = store?.name || 'Our Store'
   const logoUrl = store?.logo_url || null
-  const primaryColor = store?.primary_color || '#E85D75'
+  const primaryColor = store?.primary_color || '#1E293B'
   const tagline = store?.tagline || ''
   const bio =
     footer.bio ||

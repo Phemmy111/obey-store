@@ -136,14 +136,14 @@ export default async function HomePage() {
     <div style={{ backgroundColor: 'var(--color-store-bg, #FAF8F5)' }}>
       <style>{`
         .cat-pill { padding: 0.5rem 1.25rem; background-color: transparent; border: 1px solid rgba(26,31,38,0.2); color: var(--color-store-dark, #1A1F26); font-size: 0.75rem; font-weight: 600; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; transition: border-color 0.2s, color 0.2s; }
-        .cat-pill:hover { border-color: var(--color-store-primary, #E85D75); color: var(--color-store-primary, #E85D75); }
+        .cat-pill:hover { border-color: var(--color-store-primary, #1E293B); color: var(--color-store-primary, #1E293B); }
         .cat-tile { background: #E5E0D8; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 3/4; padding: 1.5rem; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s; border: 1px solid rgba(212,175,55,0.15); border-radius: 4px; }
         .cat-tile:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -10px rgba(26,31,38,0.15); }
-        .cat-tile::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3px; width: 0; background-color: var(--color-store-primary, #E85D75); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 2; }
+        .cat-tile::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3px; width: 0; background-color: var(--color-store-primary, #1E293B); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 2; }
         .cat-tile:hover::after { width: 100%; }
-        .cat-tile-overlay { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; background: linear-gradient(to top, rgba(232,93,117,0.12), transparent); z-index: 1; }
+        .cat-tile-overlay { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; background: linear-gradient(to top, rgba(30,41,59,0.12), transparent); z-index: 1; }
         .cat-tile:hover .cat-tile-overlay { opacity: 1; }
-        .shop-all-link { color: var(--color-store-primary, #E85D75); border-bottom: 1px solid var(--color-store-primary, #E85D75); transition: opacity 0.2s; }
+        .shop-all-link { color: var(--color-store-primary, #1E293B); border-bottom: 1px solid var(--color-store-primary, #1E293B); transition: opacity 0.2s; }
         .shop-all-link:hover { opacity: 0.75; }
         .arrival-card { transition: transform 0.4s; cursor: pointer; }
         .arrival-card:hover { transform: translateY(-4px); }
@@ -208,7 +208,7 @@ export default async function HomePage() {
                   !cat.isVideo && cat.url
                     ? { backgroundImage: `url(${cat.url})`, backgroundSize: 'cover', backgroundPosition: 'center' }
                     : !cat.isVideo
-                    ? { background: `linear-gradient(145deg, var(--color-store-dark, #1A1F26) 0%, var(--color-store-primary, #2D1A22) 100%)` }
+                    ? { background: `linear-gradient(145deg, var(--color-store-dark, #1A1F26) 0%, var(--color-store-primary, #1E293B) 100%)` }
                     : {}
                 }
               >

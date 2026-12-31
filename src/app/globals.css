@@ -8,9 +8,9 @@
   --color-dark:         #1A1F26;
   --color-muted:        #6B7280;
   --color-border:       #E5E0D8;
-  --color-accent:       #E85D75;
-  --color-accent-light: #F28497;
-  --color-accent-dark:  #C9415A;
+  --color-accent:       #1E293B;
+  --color-accent-light: #334155;
+  --color-accent-dark:  #0F172A;
   --color-gold:         #D4AF37;
   --color-gold-light:   #E5C76B;
   --color-gold-dark:    #C9A227;
@@ -50,7 +50,7 @@ body {
 }
 
 /* ── Focus ───────────────────────────────────────────────────────────────── */
-:focus-visible { outline: 2px solid var(--color-store-primary, #E85D75); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-store-primary, #1E293B); outline-offset: 3px; }
 
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -72,9 +72,9 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.875rem 1.75rem;
-  background-color: var(--color-store-primary, #E85D75);
+  background-color: var(--color-store-primary, #1E293B);
   color: #FFFFFF;
-  border: 2px solid var(--color-store-primary, #E85D75);
+  border: 2px solid var(--color-store-primary, #1E293B);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -87,7 +87,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background-color: color-mix(in srgb, var(--color-store-primary, #E85D75) 82%, #000000);
+  background-color: color-mix(in srgb, var(--color-store-primary, #1E293B) 82%, #000000);
   transform: translateX(-100%);
   transition: transform 0.35s ease;
   z-index: 0;

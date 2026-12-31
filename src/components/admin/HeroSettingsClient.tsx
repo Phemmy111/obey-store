@@ -146,7 +146,7 @@ export default function HeroSettingsClient({
       {/* Live Preview */}
       <div
         className="rounded-xl p-8 text-white relative overflow-hidden"
-        style={{ background: 'radial-gradient(ellipse at 75% 50%, #2D1A22 0%, #1A1F26 65%)' }}
+        style={{ background: 'radial-gradient(ellipse at 75% 50%, #1E293B 0%, #1A1F26 65%)' }}
       >
         <div className="max-w-xl">
           <div className="flex items-center gap-3 mb-4">
