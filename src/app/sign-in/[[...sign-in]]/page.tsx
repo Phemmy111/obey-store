@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { SignIn } from '@clerk/nextjs'
+import { GoogleOneTap, SignIn } from '@clerk/nextjs'
 
 export default function SignInPage() {
   return (
@@ -34,6 +34,7 @@ export default function SignInPage() {
             Welcome back — sign in to manage your store
           </p>
         </div>
+        <GoogleOneTap />
         <SignIn
           routing="path"
           path="/sign-in"
