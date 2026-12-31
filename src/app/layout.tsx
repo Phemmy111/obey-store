@@ -16,6 +16,7 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'obeystore.site'}`),
   title: {
     default: 'Obey Store — Launch your business website in minutes',
     template: '%s | Obey Store',
@@ -38,7 +39,15 @@ export const metadata: Metadata = {
     siteName: 'Obey Store',
     locale: 'en_NG',
     type: 'website',
+    url: '/',
     images: [{ url: '/obey-store-logo.jpg', width: 1024, height: 1024, alt: 'Obey Store' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Obey Store — Launch your business website in minutes',
+    description:
+      'Create a clean, mobile-ready online storefront on your own subdomain in minutes. No coding required.',
+    images: ['/obey-store-logo.jpg'],
   },
 }
 
