@@ -67,7 +67,16 @@ const SLIDE_GRADIENTS = [
   'radial-gradient(ellipse at 55% 25%, color-mix(in srgb, var(--color-store-primary, #2B1720) 32%, var(--color-store-dark, #1A1F26)) 0%, var(--color-store-dark, #1A1F26) 68%)',
 ]
 
-function buildDefaultSlides(store?: HeroStoreInfo, heroSettings?: HeroSettingsProp) {
+function prefixStoreHref(href: string, basePath: string): string {
+  const trimmed = href.trim()
+  if (!trimmed) return `${basePath}/shop`
+  if (/^(https?:|mailto:|tel:|#)/i.test(trimmed)) return trimmed
+  if (basePath && (trimmed === basePath || trimmed.startsWith(`${basePath}/`))) return trimmed
+  if (trimmed.startsWith('/')) return `${basePath}${trimmed}`
+  return `${basePath}/${trimmed}`
+}
+
+function buildDefaultSlides(store?: HeroStoreInfo, heroSettings?: HeroSettingsProp, basePath = '') {
   const storeName = store?.name || 'Welcome'
   const fallbackSub =
     store?.tagline?.trim() ||
@@ -89,11 +98,11 @@ function buildDefaultSlides(store?: HeroStoreInfo, heroSettings?: HeroSettingsPr
       sub: s.subtext?.trim() || fallbackSub,
       cta: {
         label: s.ctaLabel?.trim() || 'Shop the Collection',
-        href: s.ctaHref?.trim() || '/shop',
+        href: prefixStoreHref(s.ctaHref?.trim() || '/shop', basePath),
       },
       cta2:
         s.cta2Label?.trim() && s.cta2Href?.trim()
-          ? { label: s.cta2Label.trim(), href: s.cta2Href.trim() }
+          ? { label: s.cta2Label.trim(), href: prefixStoreHref(s.cta2Href.trim(), basePath) }
           : undefined,
       accentX: idx % 2 === 0 ? '68%' : '28%',
       accentY: idx % 2 === 0 ? '40%' : '58%',
@@ -120,17 +129,19 @@ export default function HeroSlider({
   pageContext,
   store,
   heroSettings,
+  basePath = '',
 }: {
   sliderConfig?: any
   pageContext?: any
   store?: HeroStoreInfo
   heroSettings?: HeroSettingsProp
+  basePath?: string
 }) {
   const rm = useReducedMotion()
   const animationStyle = heroSettings?.animationStyle ?? 'mask'
 
   // Normalise text slides
-  const defaultSlides = buildDefaultSlides(store, heroSettings)
+  const defaultSlides = buildDefaultSlides(store, heroSettings, basePath)
   const textSlides: any[] = Array.isArray(pageContext)
     ? pageContext
     : pageContext

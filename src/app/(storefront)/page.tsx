@@ -167,7 +167,7 @@ export default async function HomePage() {
       `}</style>
 
       {/* ── HERO SLIDER ─────────────────────────────────────────────────── */}
-      <HeroSlider sliderConfig={sliderConfig} store={store} heroSettings={heroSettings} />
+      <HeroSlider sliderConfig={sliderConfig} store={store} heroSettings={heroSettings} basePath={basePath} />
 
       {/* ── TRUST STRIP ──────────────────────────────────────────────────── */}
       <section style={{ backgroundColor: 'var(--color-store-surface, #F5F4F0)', borderTop: '1px solid rgba(13,13,13,0.06)', borderBottom: '1px solid rgba(13,13,13,0.06)', padding: '1.25rem 0' }}>
