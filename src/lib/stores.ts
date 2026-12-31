@@ -81,3 +81,27 @@ export async function getPrimaryStoreForOwner(ownerId: string): Promise<Store | 
     [ownerId]
   )
 }
+
+export async function relinkStoreOwnerByEmail(
+  email: string,
+  newOwnerId: string
+): Promise<Store | null> {
+  const normalized = email.trim().toLowerCase()
+  if (!normalized || !newOwnerId) return null
+
+  const store = await queryOne<Store>(
+    `SELECT * FROM public.stores WHERE LOWER(TRIM(email)) = $1 ORDER BY created_at ASC LIMIT 1`,
+    [normalized]
+  )
+  if (!store) return null
+
+  if (store.owner_id !== newOwnerId) {
+    const updated = await queryOne<Store>(
+      `UPDATE public.stores SET owner_id = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
+      [newOwnerId, store.id]
+    )
+    return updated ?? { ...store, owner_id: newOwnerId }
+  }
+
+  return store
+}

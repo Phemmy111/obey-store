@@ -1,7 +1,13 @@
 import { cache } from 'react'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { cookies, headers } from 'next/headers'
-import { getPrimaryStoreForOwner, getStoreById, getStoreBySlug, type Store } from '@/lib/stores'
+import {
+  getPrimaryStoreForOwner,
+  getStoreById,
+  getStoreBySlug,
+  relinkStoreOwnerByEmail,
+  type Store,
+} from '@/lib/stores'
 
 export const SUPER_ADMIN_STORE_COOKIE = 'obey_super_admin_store_id'
 const DEFAULT_SUPER_ADMINS = ['femiadeleke2020@gmail.com']
@@ -70,5 +76,12 @@ export const getCurrentAdminStore = cache(async (): Promise<Store | null> => {
     }
   }
 
-  return getPrimaryStoreForOwner(userId)
+  const storeByOwner = await getPrimaryStoreForOwner(userId)
+  if (storeByOwner) return storeByOwner
+
+  // Auto-relink stores created under a previous Clerk environment (e.g. dev -> production)
+  const user = await currentUser()
+  const email = user?.emailAddresses?.[0]?.emailAddress || ''
+  if (!email) return null
+  return relinkStoreOwnerByEmail(email, userId)
 })
